@@ -7,6 +7,9 @@
 --   ld         1       1        1        1       0       0     00
 --   sd         1       X        0        0       1       0     00
 --   beq        0       X        0        0       0       1     01
+--   addi       1       0        1        0       0       0     11   (bonus)
+--
+-- ALUOp 11 is not used by the base instructions, so it is used for "I-type ALU".
 --
 -- Anything else gets all zeros, so it changes nothing (works as a nop).
 
@@ -59,6 +62,11 @@ begin
             when OP_BRANCH =>
                 branch <= '1';
                 alu_op <= "01";
+
+            when OP_ITYPE =>   -- addi
+                alu_src   <= '1';
+                reg_write <= '1';
+                alu_op    <= "11";
 
             when others =>
                 null;

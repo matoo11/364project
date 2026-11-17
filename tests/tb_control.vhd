@@ -54,6 +54,10 @@ begin
         wait for 10 ns;
         assert sigs = "00000101" report "beq signals wrong" severity error;
 
+        opcode <= "0010011";   -- addi
+        wait for 10 ns;
+        assert sigs = "10100011" report "addi signals wrong" severity error;
+
         opcode <= "1111111";   -- not an instruction we know
         wait for 10 ns;
         assert sigs = "00000000" report "unknown opcode should do nothing" severity error;
