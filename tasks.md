@@ -127,18 +127,22 @@ Testbenches 1.2-1.8 are written and pass the Quartus syntax check; tick them onc
 
 ### Memories
 
+Testbenches 1.10 and 1.12 are written and pass the Quartus syntax check; tick them once they pass in ModelSim.
+
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [ ] | 1.9 | `instr_mem.vhd`: ROM, 64 words, word address = `addr / 4` | `Add the instruction memory` |
+| [x] | 1.9 | `instr_mem.vhd`: ROM, 64 words, word address = `addr / 4` | `Add the instruction memory` |
 | [ ] | 1.10 | `tb_instr_mem.vhd`: reads words 0, 1, 2 at addresses 0, 4, 8 | `Test the instruction memory` |
-| [ ] | 1.11 | `data_mem.vhd`: RAM, 64 doublewords (8 bytes each), `ld` / `sd` | `Add the data memory` |
+| [x] | 1.11 | `data_mem.vhd`: RAM, 64 doublewords (8 bytes each), `ld` / `sd` | `Add the data memory` |
 | [ ] | 1.12 | `tb_data_mem.vhd`: store then load; no write when `MemWrite=0` | `Test the data memory` |
 
 ### Register file
 
+The register file writes on the falling edge (first half of the cycle), like the textbook, so 1.14 also checks a value written and read in the same cycle.
+
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [ ] | 1.13 | `reg_file.vhd`: 32 × 64-bit, 2 read ports, 1 write port, `x0` = 0 | `Add the register file` |
+| [x] | 1.13 | `reg_file.vhd`: 32 × 64-bit, 2 read ports, 1 write port, `x0` = 0 | `Add the register file` |
 | [ ] | 1.14 | `tb_reg_file.vhd`: write then read back; two reads at once; writes to `x0` ignored | `Test the register file` |
 
 ### Immediate generator
