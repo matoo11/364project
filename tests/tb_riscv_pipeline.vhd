@@ -12,6 +12,7 @@
 --   cpu7  p_slt.s           slt (bonus)
 --   cpu8  p_lb_sb.s         lb, sb (bonus)
 --   cpu9  p_jal.s           jal (bonus)
+--   cpu10  p_final.s         every instruction together
 --
 -- The trace process prints which instruction of cpu1 is in each stage every cycle
 -- (the picture of 5 instructions in the pipeline at the same time).
@@ -36,8 +37,8 @@ architecture test of tb_riscv_pipeline is
         );
     end component;
 
-    type pc_array    is array (1 to 9) of std_logic_vector(63 downto 0);
-    type instr_array is array (1 to 9) of std_logic_vector(31 downto 0);
+    type pc_array    is array (1 to 10) of std_logic_vector(63 downto 0);
+    type instr_array is array (1 to 10) of std_logic_vector(31 downto 0);
 
     signal clk   : std_logic := '0';
     signal reset : std_logic := '1';
@@ -45,8 +46,8 @@ architecture test of tb_riscv_pipeline is
 
     signal pc    : pc_array;
     signal instr : instr_array;
-    signal dbg_reg1, dbg_reg2, dbg_reg3, dbg_reg4, dbg_reg5, dbg_reg6, dbg_reg7, dbg_reg8, dbg_reg9 : std_logic_vector(4 downto 0) := "00000";
-    signal dbg_val1, dbg_val2, dbg_val3, dbg_val4, dbg_val5, dbg_val6, dbg_val7, dbg_val8, dbg_val9 : std_logic_vector(63 downto 0);
+    signal dbg_reg1, dbg_reg2, dbg_reg3, dbg_reg4, dbg_reg5, dbg_reg6, dbg_reg7, dbg_reg8, dbg_reg9, dbg_reg10 : std_logic_vector(4 downto 0) := "00000";
+    signal dbg_val1, dbg_val2, dbg_val3, dbg_val4, dbg_val5, dbg_val6, dbg_val7, dbg_val8, dbg_val9, dbg_val10 : std_logic_vector(63 downto 0);
 
 begin
 
@@ -85,6 +86,10 @@ begin
     cpu9: riscv_pipeline generic map (PROG => 12)
         port map (clk => clk, reset => reset, pc_out => pc(9), instr_out => instr(9),
                   dbg_reg => dbg_reg9, dbg_val => dbg_val9);
+
+    cpu10: riscv_pipeline generic map (PROG => 13)
+        port map (clk => clk, reset => reset, pc_out => pc(10), instr_out => instr(10),
+                  dbg_reg => dbg_reg10, dbg_val => dbg_val10);
 
     clk <= not clk after 5 ns when not done else '0';
 
@@ -141,8 +146,8 @@ begin
         wait for 1 ns;
         reset <= '0';
 
-        -- the longest program needs about 50 cycles to finish
-        for i in 1 to 80 loop
+        -- the longest program (p_final) needs about 75 cycles to finish
+        for i in 1 to 120 loop
             wait until rising_edge(clk);
         end loop;
         wait for 1 ns;
@@ -212,6 +217,21 @@ begin
         check(dbg_reg9, dbg_val9, "01000", x"0000000000000000", "p_jal: x8 should be jumped over");
         check(dbg_reg9, dbg_val9, "01001", x"0000000000000009", "p_jal: x9 = x1 + x5");
         check(dbg_reg9, dbg_val9, "00000", x"0000000000000000", "p_jal: x0 stays 0");
+
+        -- p_final.s
+        check(dbg_reg10, dbg_val10, "00101", x"0000000000000018", "p_final: x5 = sum of the array");
+        check(dbg_reg10, dbg_val10, "01011", x"0000000000000018", "p_final: x11 = sum loaded back");
+        check(dbg_reg10, dbg_val10, "00110", x"0000000000000000", "p_final: x6 counter = 0");
+        check(dbg_reg10, dbg_val10, "00111", x"0000000000000060", "p_final: x7 pointer = 96");
+        check(dbg_reg10, dbg_val10, "01100", x"0000000000000001", "p_final: x12 = (9 < 24)");
+        check(dbg_reg10, dbg_val10, "01101", x"000000000000000F", "p_final: x13 = 24 - 9");
+        check(dbg_reg10, dbg_val10, "01110", x"0000000000000008", "p_final: x14 = 24 and 9");
+        check(dbg_reg10, dbg_val10, "01111", x"0000000000000019", "p_final: x15 = 24 or 9");
+        check(dbg_reg10, dbg_val10, "10000", x"0000000000001000", "p_final: x16 = lui 1");
+        check(dbg_reg10, dbg_val10, "10010", x"FFFFFFFFFFFFFFAB", "p_final: x18 = lb 0xAB");
+        check(dbg_reg10, dbg_val10, "10011", x"0000000000000000", "p_final: x19 skipped by beq");
+        check(dbg_reg10, dbg_val10, "10101", x"0000000000000000", "p_final: x21 skipped by jal");
+        check(dbg_reg10, dbg_val10, "10100", x"00000000000000A8", "p_final: x20 = return address of jal");
 
         report "tb_riscv_pipeline finished";
         done <= true;
