@@ -170,17 +170,19 @@ The register file writes on the falling edge (first half of the cycle), like the
 
 ## Phase 2: Single-cycle processor (the backup)
 
+The test programs were assembled by hand (checked with a small script) because RARS is not installed yet; check them in RARS later. The testbench checks (2.6, 2.8, 2.10) and the tag (2.11) wait until the tests have really run in ModelSim.
+
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [ ] | 2.1 | `riscv_single.vhd`: IF part (PC, PC+4 adder, instruction memory) | `Single-cycle: connect the fetch stage` |
-| [ ] | 2.2 | Add decode: control, register file, immediate generator | `Single-cycle: connect decode` |
-| [ ] | 2.3 | Add execute: ALU control, ALUSrc mux, ALU, branch adder, PC mux | `Single-cycle: connect execute and branching` |
-| [ ] | 2.4 | Add memory and write-back: data memory, MemtoReg mux | `Single-cycle: connect memory and write-back` |
-| [ ] | 2.5 | `programs/p1_alu.s` + its machine code from RARS | `Add the ALU test program` |
+| [x] | 2.1 | `riscv_single.vhd`: IF part (PC, PC+4 adder, instruction memory) | `Single-cycle: connect the fetch stage` |
+| [x] | 2.2 | Add decode: control, register file, immediate generator | `Single-cycle: connect decode` |
+| [x] | 2.3 | Add execute: ALU control, ALUSrc mux, ALU, branch adder, PC mux | `Single-cycle: connect execute and branching` |
+| [x] | 2.4 | Add memory and write-back: data memory, MemtoReg mux | `Single-cycle: connect memory and write-back` |
+| [x] | 2.5 | `programs/p1_alu.s` + its machine code from RARS | `Add the ALU test program` |
 | [ ] | 2.6 | `tb_riscv_single.vhd`: run p1, assert final registers | `Test the single-cycle processor with ALU instructions` |
-| [ ] | 2.7 | `programs/p2_mem.s` + machine code | `Add the load/store test program` |
+| [x] | 2.7 | `programs/p2_mem.s` + machine code | `Add the load/store test program` |
 | [ ] | 2.8 | `tb_riscv_single.vhd`: run p2, assert registers and memory | `Test the single-cycle processor with loads and stores` |
-| [ ] | 2.9 | `programs/p3_branch.s` + machine code (taken and not taken) | `Add the branch test program` |
+| [x] | 2.9 | `programs/p3_branch.s` + machine code (taken and not taken) | `Add the branch test program` |
 | [ ] | 2.10 | `tb_riscv_single.vhd`: run p3, assert registers | `Test the single-cycle processor with branches` |
 | [ ] | 2.11 | Git tag `single-cycle-working` (no commit: tag only) | – |
 
