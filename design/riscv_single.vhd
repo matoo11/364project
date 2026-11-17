@@ -41,11 +41,43 @@ architecture structure of riscv_single is
         );
     end component;
 
+    component control
+        port (
+            opcode                         : in  std_logic_vector(6 downto 0);
+            alu_src, mem_to_reg, reg_write : out std_logic;
+            mem_read, mem_write, branch    : out std_logic;
+            alu_op                         : out std_logic_vector(1 downto 0)
+        );
+    end component;
+
+    component reg_file
+        port (
+            clk, reg_write : in  std_logic;
+            rs1, rs2, rd   : in  std_logic_vector(4 downto 0);
+            wd             : in  std_logic_vector(63 downto 0);
+            rd1, rd2       : out std_logic_vector(63 downto 0)
+        );
+    end component;
+
+    component imm_gen
+        port (
+            instr : in  std_logic_vector(31 downto 0);
+            imm   : out std_logic_vector(63 downto 0)
+        );
+    end component;
+
     constant FOUR : std_logic_vector(63 downto 0) := x"0000000000000004";
 
     -- fetch
     signal pc, pc_next, pc_plus4 : std_logic_vector(63 downto 0);
     signal instr                 : std_logic_vector(31 downto 0);
+
+    -- decode
+    signal alu_src, mem_to_reg, reg_write, mem_read, mem_write, branch : std_logic;
+    signal alu_op     : std_logic_vector(1 downto 0);
+    signal rd1, rd2   : std_logic_vector(63 downto 0);   -- values of rs1 and rs2
+    signal imm        : std_logic_vector(63 downto 0);
+    signal write_data : std_logic_vector(63 downto 0);   -- what goes back into rd
 
 begin
 
@@ -58,6 +90,34 @@ begin
 
     -- for now the PC just moves to the next instruction
     pc_next <= pc_plus4;
+
+    ---------------------------------------------------------------- decode
+    ctrl: control port map (
+        opcode     => instr(6 downto 0),
+        alu_src    => alu_src,
+        mem_to_reg => mem_to_reg,
+        reg_write  => reg_write,
+        mem_read   => mem_read,
+        mem_write  => mem_write,
+        branch     => branch,
+        alu_op     => alu_op
+    );
+
+    regs: reg_file port map (
+        clk       => clk,
+        reg_write => reg_write,
+        rs1       => instr(19 downto 15),
+        rs2       => instr(24 downto 20),
+        rd        => instr(11 downto 7),
+        wd        => write_data,
+        rd1       => rd1,
+        rd2       => rd2
+    );
+
+    immgen: imm_gen port map (instr => instr, imm => imm);
+
+    -- write-back is not connected yet
+    write_data <= (others => '0');
 
     pc_out    <= pc;
     instr_out <= instr;
