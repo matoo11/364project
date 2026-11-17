@@ -112,7 +112,7 @@ pc_reg ──> instr_mem ─┬─> control          alu_control            data
 
 ### Simple parts
 
-Testbenches 1.2-1.8 are written and pass the Quartus syntax check; tick them once they pass in ModelSim.
+All Phase 1 testbenches are written and pass the Quartus syntax check; tick them once they pass in ModelSim.
 
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
@@ -126,8 +126,6 @@ Testbenches 1.2-1.8 are written and pass the Quartus syntax check; tick them onc
 | [ ] | 1.8 | `tb_pc_reg.vhd`: reset, loads on rising edge, holds between edges | `Test the PC register` |
 
 ### Memories
-
-Testbenches 1.10 and 1.12 are written and pass the Quartus syntax check; tick them once they pass in ModelSim.
 
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
@@ -149,25 +147,25 @@ The register file writes on the falling edge (first half of the cycle), like the
 
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [ ] | 1.15 | `imm_gen.vhd`: I-type and S-type | `Add the immediate generator for I and S types` |
+| [x] | 1.15 | `imm_gen.vhd`: I-type and S-type | `Add the immediate generator for I and S types` |
 | [ ] | 1.16 | `tb_imm_gen.vhd`: `ld` and `sd` immediates, positive and negative | `Test I and S immediates` |
-| [ ] | 1.17 | `imm_gen.vhd`: add B-type | `Add B-type immediates` |
+| [x] | 1.17 | `imm_gen.vhd`: add B-type | `Add B-type immediates` |
 | [ ] | 1.18 | `tb_imm_gen.vhd`: `beq` forward and backward | `Test B-type immediates` |
 
 ### ALU
 
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [ ] | 1.19 | `alu.vhd`: add, sub, and, or + Zero flag | `Add the ALU` |
+| [x] | 1.19 | `alu.vhd`: add, sub, and, or + Zero flag | `Add the ALU` |
 | [ ] | 1.20 | `tb_alu.vhd`: each operation, Zero = 1 only when result = 0 | `Test the ALU` |
-| [ ] | 1.21 | `alu_control.vhd`: ALUOp + funct3 + funct7 bit → ALU operation | `Add the ALU control` |
+| [x] | 1.21 | `alu_control.vhd`: ALUOp + funct3 + funct7 bit → ALU operation | `Add the ALU control` |
 | [ ] | 1.22 | `tb_alu_control.vhd`: loads/stores → add, branch → sub, R-type → by funct | `Test the ALU control` |
 
 ### Control unit
 
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [ ] | 1.23 | `control.vhd`: R-type, `ld`, `sd`, `beq` | `Add the control unit` |
+| [x] | 1.23 | `control.vhd`: R-type, `ld`, `sd`, `beq` | `Add the control unit` |
 | [ ] | 1.24 | `tb_control.vhd`: the full signal table for those 4 opcodes | `Test the control unit` |
 
 ## Phase 2: Single-cycle processor (the backup)
