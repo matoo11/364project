@@ -1,0 +1,87 @@
+-- tb_riscv_pipeline.vhd
+-- Runs the test programs (the versions with nops) on the pipelined processor and checks
+-- the registers at the end against the values worked out by hand.
+-- Each program gets its own copy of the processor, and they all run at the same time.
+--
+--   cpu1  p1_alu_pipe.s     add, sub, and, or
+
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity tb_riscv_pipeline is
+end tb_riscv_pipeline;
+
+architecture test of tb_riscv_pipeline is
+
+    component riscv_pipeline
+        generic (PROG : integer);
+        port (
+            clk, reset : in  std_logic;
+            pc_out     : out std_logic_vector(63 downto 0);
+            instr_out  : out std_logic_vector(31 downto 0);
+            dbg_reg    : in  std_logic_vector(4 downto 0);
+            dbg_val    : out std_logic_vector(63 downto 0)
+        );
+    end component;
+
+    type pc_array    is array (1 to 1) of std_logic_vector(63 downto 0);
+    type instr_array is array (1 to 1) of std_logic_vector(31 downto 0);
+
+    signal clk   : std_logic := '0';
+    signal reset : std_logic := '1';
+    signal done  : boolean := false;
+
+    signal pc    : pc_array;
+    signal instr : instr_array;
+    signal dbg_reg1 : std_logic_vector(4 downto 0) := "00000";
+    signal dbg_val1 : std_logic_vector(63 downto 0);
+
+begin
+
+    cpu1: riscv_pipeline generic map (PROG => 4)
+        port map (clk => clk, reset => reset, pc_out => pc(1), instr_out => instr(1),
+                  dbg_reg => dbg_reg1, dbg_val => dbg_val1);
+
+    clk <= not clk after 5 ns when not done else '0';
+
+    process
+
+        -- put register number n on a debug port and compare the value with what we expect
+        procedure check (signal sel : out std_logic_vector(4 downto 0);
+                         signal val : in  std_logic_vector(63 downto 0);
+                         n          : in  std_logic_vector(4 downto 0);
+                         expected   : in  std_logic_vector(63 downto 0);
+                         name       : in  string) is
+        begin
+            sel <= n;
+            wait for 1 ns;
+            assert val = expected report name & " is wrong" severity error;
+        end procedure;
+
+    begin
+        -- hold reset for one clock edge so the PC starts at 0
+        wait until rising_edge(clk);
+        wait for 1 ns;
+        reset <= '0';
+
+        -- the longest program (p3) needs about 50 cycles to finish
+        for i in 1 to 80 loop
+            wait until rising_edge(clk);
+        end loop;
+        wait for 1 ns;
+
+        -- p1_alu_pipe.s
+        check(dbg_reg1, dbg_val1, "00001", x"0000000000000005", "p1: x1");
+        check(dbg_reg1, dbg_val1, "00010", x"0000000000000007", "p1: x2");
+        check(dbg_reg1, dbg_val1, "00011", x"000000000000000C", "p1: x3 = x1 + x2");
+        check(dbg_reg1, dbg_val1, "00100", x"FFFFFFFFFFFFFFFE", "p1: x4 = x1 - x2");
+        check(dbg_reg1, dbg_val1, "00101", x"0000000000000005", "p1: x5 = x1 and x2");
+        check(dbg_reg1, dbg_val1, "00110", x"0000000000000007", "p1: x6 = x1 or x2");
+        check(dbg_reg1, dbg_val1, "00111", x"0000000000000002", "p1: x7 = x2 - x1");
+
+        report "tb_riscv_pipeline finished";
+        done <= true;
+        wait;
+    end process;
+
+end test;
