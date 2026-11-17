@@ -4,6 +4,7 @@
 -- Each program gets its own copy of the processor, and they all run at the same time.
 --
 --   cpu1  p1_alu_pipe.s     add, sub, and, or
+--   cpu2  p2_mem_pipe.s     ld, sd
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -24,8 +25,8 @@ architecture test of tb_riscv_pipeline is
         );
     end component;
 
-    type pc_array    is array (1 to 1) of std_logic_vector(63 downto 0);
-    type instr_array is array (1 to 1) of std_logic_vector(31 downto 0);
+    type pc_array    is array (1 to 2) of std_logic_vector(63 downto 0);
+    type instr_array is array (1 to 2) of std_logic_vector(31 downto 0);
 
     signal clk   : std_logic := '0';
     signal reset : std_logic := '1';
@@ -33,14 +34,18 @@ architecture test of tb_riscv_pipeline is
 
     signal pc    : pc_array;
     signal instr : instr_array;
-    signal dbg_reg1 : std_logic_vector(4 downto 0) := "00000";
-    signal dbg_val1 : std_logic_vector(63 downto 0);
+    signal dbg_reg1, dbg_reg2 : std_logic_vector(4 downto 0) := "00000";
+    signal dbg_val1, dbg_val2 : std_logic_vector(63 downto 0);
 
 begin
 
     cpu1: riscv_pipeline generic map (PROG => 4)
         port map (clk => clk, reset => reset, pc_out => pc(1), instr_out => instr(1),
                   dbg_reg => dbg_reg1, dbg_val => dbg_val1);
+
+    cpu2: riscv_pipeline generic map (PROG => 5)
+        port map (clk => clk, reset => reset, pc_out => pc(2), instr_out => instr(2),
+                  dbg_reg => dbg_reg2, dbg_val => dbg_val2);
 
     clk <= not clk after 5 ns when not done else '0';
 
@@ -78,6 +83,13 @@ begin
         check(dbg_reg1, dbg_val1, "00101", x"0000000000000005", "p1: x5 = x1 and x2");
         check(dbg_reg1, dbg_val1, "00110", x"0000000000000007", "p1: x6 = x1 or x2");
         check(dbg_reg1, dbg_val1, "00111", x"0000000000000002", "p1: x7 = x2 - x1");
+
+        -- p2_mem_pipe.s
+        check(dbg_reg2, dbg_val2, "00011", x"000000000000000C", "p2: x3 = 12");
+        check(dbg_reg2, dbg_val2, "00100", x"000000000000000C", "p2: x4 loaded from 16");
+        check(dbg_reg2, dbg_val2, "00101", x"0000000000000005", "p2: x5 loaded from 24");
+        check(dbg_reg2, dbg_val2, "00111", x"0000000000000018", "p2: x7 = 24");
+        check(dbg_reg2, dbg_val2, "00110", x"0000000000000007", "p2: x6 loaded from -16(x7)");
 
         report "tb_riscv_pipeline finished";
         done <= true;
