@@ -188,23 +188,25 @@ The test programs were assembled by hand (checked with a small script) because R
 
 ## Phase 3: Pipeline
 
+All of Phase 3 is written and passes Quartus synthesis. A cycle-by-cycle model of the design (same timing as the VHDL) gives the expected registers for all 6 programs. The testbench tasks and the tag wait for a real ModelSim run.
+
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [ ] | 3.1 | `if_id.vhd`: PC, instruction | `Add the IF/ID pipeline register` |
+| [x] | 3.1 | `if_id.vhd`: PC, instruction | `Add the IF/ID pipeline register` |
 | [ ] | 3.2 | `tb_if_id.vhd`: holds until the clock edge, clears on reset | `Test the IF/ID register` |
-| [ ] | 3.3 | `id_ex.vhd`: PC, `rd1`, `rd2`, imm, `rd`, funct bits, EX/MEM/WB control | `Add the ID/EX pipeline register` |
+| [x] | 3.3 | `id_ex.vhd`: PC, `rd1`, `rd2`, imm, `rd`, funct bits, EX/MEM/WB control | `Add the ID/EX pipeline register` |
 | [ ] | 3.4 | `tb_id_ex.vhd` | `Test the ID/EX register` |
-| [ ] | 3.5 | `ex_mem.vhd`: branch target, Zero, ALU result, store data, `rd`, MEM/WB control | `Add the EX/MEM pipeline register` |
+| [x] | 3.5 | `ex_mem.vhd`: branch target, Zero, ALU result, store data, `rd`, MEM/WB control | `Add the EX/MEM pipeline register` |
 | [ ] | 3.6 | `tb_ex_mem.vhd` | `Test the EX/MEM register` |
-| [ ] | 3.7 | `mem_wb.vhd`: memory data, ALU result, `rd`, WB control | `Add the MEM/WB pipeline register` |
+| [x] | 3.7 | `mem_wb.vhd`: memory data, ALU result, `rd`, WB control | `Add the MEM/WB pipeline register` |
 | [ ] | 3.8 | `tb_mem_wb.vhd` | `Test the MEM/WB register` |
-| [ ] | 3.9 | `riscv_pipeline.vhd`: IF stage + IF/ID | `Pipeline: fetch stage` |
-| [ ] | 3.10 | Add ID stage + ID/EX | `Pipeline: decode stage` |
-| [ ] | 3.11 | Add EX stage + EX/MEM | `Pipeline: execute stage` |
-| [ ] | 3.12 | Add MEM stage + MEM/WB | `Pipeline: memory stage` |
-| [ ] | 3.13 | Add WB: register write uses `rd` and `RegWrite` from MEM/WB | `Pipeline: write-back stage` |
-| [ ] | 3.14 | Branch decided in MEM: PC mux uses EX/MEM branch target and Zero | `Pipeline: take branches from the EX/MEM register` |
-| [ ] | 3.15 | Rewrite p1-p3 with `nop`s (`programs/*_pipe.s`) + machine code | `Add nops to the test programs for the pipeline` |
+| [x] | 3.9 | `riscv_pipeline.vhd`: IF stage + IF/ID | `Pipeline: fetch stage` |
+| [x] | 3.10 | Add ID stage + ID/EX | `Pipeline: decode stage` |
+| [x] | 3.11 | Add EX stage + EX/MEM | `Pipeline: execute stage` |
+| [x] | 3.12 | Add MEM stage + MEM/WB | `Pipeline: memory stage` |
+| [x] | 3.13 | Add WB: register write uses `rd` and `RegWrite` from MEM/WB | `Pipeline: write-back stage` |
+| [x] | 3.14 | Branch decided in MEM: PC mux uses EX/MEM branch target and Zero | `Pipeline: take branches from the EX/MEM register` |
+| [x] | 3.15 | Rewrite p1-p3 with `nop`s (`programs/*_pipe.s`) + machine code | `Add nops to the test programs for the pipeline` |
 | [ ] | 3.16 | `tb_riscv_pipeline.vhd`: run p1, assert registers | `Test the pipeline with ALU instructions` |
 | [ ] | 3.17 | Run p2 | `Test the pipeline with loads and stores` |
 | [ ] | 3.18 | Run p3 | `Test the pipeline with branches` |
