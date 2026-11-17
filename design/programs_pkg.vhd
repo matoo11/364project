@@ -16,6 +16,7 @@
 --   10 p_slt.s
 --   11 p_lb_sb.s
 --   12 p_jal.s
+--   13 p_final.s
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -239,6 +240,60 @@ package programs_pkg is
         others => NOP
     );
 
+    constant P_FINAL : rom_type := (
+        0  => x"04000513",   -- addi x10, x0, 64
+        1  => x"00300093",   -- addi x1, x0, 3
+        2  => x"00500113",   -- addi x2, x0, 5
+        3  => x"00700193",   -- addi x3, x0, 7
+        4  => x"00153023",   -- sd x1, 0(x10)
+        5  => x"00253423",   -- sd x2, 8(x10)
+        6  => x"00353823",   -- sd x3, 16(x10)
+        7  => x"00900213",   -- addi x4, x0, 9
+        8  => x"00000013",   -- nop
+        9  => x"00000013",   -- nop
+        10 => x"00453C23",   -- sd x4, 24(x10)
+        11 => x"00000293",   -- addi x5, x0, 0
+        12 => x"00400313",   -- addi x6, x0, 4
+        13 => x"00050393",   -- addi x7, x10, 0
+        14 => x"00000013",   -- nop
+        15 => x"00000013",   -- nop
+        16 => x"0003B403",   -- ld x8, 0(x7)
+        17 => x"FFF30313",   -- addi x6, x6, -1
+        18 => x"00838393",   -- addi x7, x7, 8
+        19 => x"008282B3",   -- add x5, x5, x8
+        20 => x"FE0318E3",   -- bne x6, x0, loop
+        21 => x"00000013",   -- nop
+        22 => x"00000013",   -- nop
+        23 => x"00000013",   -- nop
+        24 => x"02553023",   -- sd x5, 32(x10)
+        25 => x"02053583",   -- ld x11, 32(x10)
+        26 => x"00522633",   -- slt x12, x4, x5
+        27 => x"404286B3",   -- sub x13, x5, x4
+        28 => x"0042F733",   -- and x14, x5, x4
+        29 => x"0042E7B3",   -- or x15, x5, x4
+        30 => x"00001837",   -- lui x16, 1
+        31 => x"FAB00893",   -- addi x17, x0, -85
+        32 => x"00000013",   -- nop
+        33 => x"00000013",   -- nop
+        34 => x"03150423",   -- sb x17, 40(x10)
+        35 => x"02850903",   -- lb x18, 40(x10)
+        36 => x"00558A63",   -- beq x11, x5, ok
+        37 => x"00000013",   -- nop
+        38 => x"00000013",   -- nop
+        39 => x"00000013",   -- nop
+        40 => x"06300993",   -- addi x19, x0, 99
+        41 => x"01400A6F",   -- jal x20, end
+        42 => x"00000013",   -- nop
+        43 => x"00000013",   -- nop
+        44 => x"00000013",   -- nop
+        45 => x"06300A93",   -- addi x21, x0, 99
+        46 => x"00000063",   -- beq x0, x0, end
+        47 => x"00000013",   -- nop
+        48 => x"00000013",   -- nop
+        49 => x"00000013",   -- nop
+        others => NOP
+    );
+
     function program (n : integer) return rom_type;
 
 end programs_pkg;
@@ -260,6 +315,7 @@ package body programs_pkg is
             when 10     => return P_SLT;
             when 11     => return P_LB_SB;
             when 12     => return P_JAL;
+            when 13     => return P_FINAL;
             when others => return DEMO;
         end case;
     end program;
