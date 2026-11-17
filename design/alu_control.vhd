@@ -3,7 +3,7 @@
 --   ALUOp 00 (ld, sd)  -> add       (address = register + offset)
 --   ALUOp 01 (beq)     -> subtract  (equal when the result is 0)
 --   ALUOp 10 (R-type)  -> depends on funct7 bit 30 and funct3:
---       add 0/000   sub 1/000   and 0/111   or 0/110
+--       add 0/000   sub 1/000   and 0/111   or 0/110   slt 0/010 (bonus)
 --   ALUOp 11 (addi)    -> add. Bit 30 is part of the immediate here, not funct7,
 --                         so it must not turn the add into a subtract.
 
@@ -39,6 +39,8 @@ begin
                     op <= ALU_AND;
                 elsif funct3 = "110" then
                     op <= ALU_OR;
+                elsif funct3 = "010" then
+                    op <= ALU_SLT;
                 else
                     op <= ALU_ADD;   -- not supported yet
                 end if;
