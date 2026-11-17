@@ -9,6 +9,7 @@
 --   cpu4  p_addi.s          addi (bonus)
 --   cpu5  p_lui.s           lui (bonus)
 --   cpu6  p_bne.s           bne (bonus)
+--   cpu7  p_slt.s           slt (bonus)
 --
 -- The trace process prints which instruction of cpu1 is in each stage every cycle
 -- (the picture of 5 instructions in the pipeline at the same time).
@@ -33,8 +34,8 @@ architecture test of tb_riscv_pipeline is
         );
     end component;
 
-    type pc_array    is array (1 to 6) of std_logic_vector(63 downto 0);
-    type instr_array is array (1 to 6) of std_logic_vector(31 downto 0);
+    type pc_array    is array (1 to 7) of std_logic_vector(63 downto 0);
+    type instr_array is array (1 to 7) of std_logic_vector(31 downto 0);
 
     signal clk   : std_logic := '0';
     signal reset : std_logic := '1';
@@ -42,8 +43,8 @@ architecture test of tb_riscv_pipeline is
 
     signal pc    : pc_array;
     signal instr : instr_array;
-    signal dbg_reg1, dbg_reg2, dbg_reg3, dbg_reg4, dbg_reg5, dbg_reg6 : std_logic_vector(4 downto 0) := "00000";
-    signal dbg_val1, dbg_val2, dbg_val3, dbg_val4, dbg_val5, dbg_val6 : std_logic_vector(63 downto 0);
+    signal dbg_reg1, dbg_reg2, dbg_reg3, dbg_reg4, dbg_reg5, dbg_reg6, dbg_reg7 : std_logic_vector(4 downto 0) := "00000";
+    signal dbg_val1, dbg_val2, dbg_val3, dbg_val4, dbg_val5, dbg_val6, dbg_val7 : std_logic_vector(63 downto 0);
 
 begin
 
@@ -70,6 +71,10 @@ begin
     cpu6: riscv_pipeline generic map (PROG => 9)
         port map (clk => clk, reset => reset, pc_out => pc(6), instr_out => instr(6),
                   dbg_reg => dbg_reg6, dbg_val => dbg_val6);
+
+    cpu7: riscv_pipeline generic map (PROG => 10)
+        port map (clk => clk, reset => reset, pc_out => pc(7), instr_out => instr(7),
+                  dbg_reg => dbg_reg7, dbg_val => dbg_val7);
 
     clk <= not clk after 5 ns when not done else '0';
 
@@ -175,6 +180,13 @@ begin
         check(dbg_reg6, dbg_val6, "00011", x"0000000000000001", "p_bne: x3 after the loop");
         check(dbg_reg6, dbg_val6, "00100", x"0000000000000007", "p_bne: x4 (bne not taken)");
         check(dbg_reg6, dbg_val6, "00101", x"0000000000000000", "p_bne: x5 should never be written");
+
+        -- p_slt.s
+        check(dbg_reg7, dbg_val7, "00100", x"0000000000000001", "p_slt: x4 = (3 < 5)");
+        check(dbg_reg7, dbg_val7, "00101", x"0000000000000000", "p_slt: x5 = (5 < 3)");
+        check(dbg_reg7, dbg_val7, "00110", x"0000000000000000", "p_slt: x6 = (3 < 3)");
+        check(dbg_reg7, dbg_val7, "00111", x"0000000000000001", "p_slt: x7 = (-1 < 3) signed");
+        check(dbg_reg7, dbg_val7, "01000", x"0000000000000000", "p_slt: x8 = (3 < -1)");
 
         report "tb_riscv_pipeline finished";
         done <= true;
