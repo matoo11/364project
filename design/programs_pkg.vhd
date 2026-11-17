@@ -12,6 +12,7 @@
 --   6  p3_branch_pipe.s
 --   7  p_addi.s
 --   8  p_lui.s
+--   9  p_bne.s
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -160,6 +161,33 @@ package programs_pkg is
         others => NOP
     );
 
+    constant P_BNE : rom_type := (
+        0  => x"00300093",   -- addi x1, x0, 3
+        1  => x"00000113",   -- addi x2, x0, 0
+        2  => x"00000013",   -- nop
+        3  => x"00000013",   -- nop
+        4  => x"00110133",   -- add x2, x2, x1
+        5  => x"FFF08093",   -- addi x1, x1, -1
+        6  => x"00000013",   -- nop
+        7  => x"00000013",   -- nop
+        8  => x"FE0098E3",   -- bne x1, x0, loop
+        9  => x"00000013",   -- nop
+        10 => x"00000013",   -- nop
+        11 => x"00000013",   -- nop
+        12 => x"00100193",   -- addi x3, x0, 1
+        13 => x"02009263",   -- bne x1, x0, bad
+        14 => x"00000013",   -- nop
+        15 => x"00000013",   -- nop
+        16 => x"00000013",   -- nop
+        17 => x"00700213",   -- addi x4, x0, 7
+        18 => x"00000063",   -- beq x0, x0, done
+        19 => x"00000013",   -- nop
+        20 => x"00000013",   -- nop
+        21 => x"00000013",   -- nop
+        22 => x"06300293",   -- addi x5, x0, 99
+        others => NOP
+    );
+
     function program (n : integer) return rom_type;
 
 end programs_pkg;
@@ -177,6 +205,7 @@ package body programs_pkg is
             when 6      => return P3_BRANCH_PIPE;
             when 7      => return P_ADDI;
             when 8      => return P_LUI;
+            when 9      => return P_BNE;
             when others => return DEMO;
         end case;
     end program;
