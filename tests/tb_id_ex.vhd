@@ -17,6 +17,7 @@ architecture test of tb_id_ex is
             mem_read_in, mem_write_in, branch_in : in std_logic;
             alu_src_in : in std_logic;
             alu_op_in  : in std_logic_vector(1 downto 0);
+            lui_in     : in std_logic;
             pc_in, rd1_in, rd2_in, imm_in : in std_logic_vector(63 downto 0);
             funct3_in   : in std_logic_vector(2 downto 0);
             funct7b5_in : in std_logic;
@@ -25,6 +26,7 @@ architecture test of tb_id_ex is
             mem_read_out, mem_write_out, branch_out : out std_logic;
             alu_src_out : out std_logic;
             alu_op_out  : out std_logic_vector(1 downto 0);
+            lui_out     : out std_logic;
             pc_out, rd1_out, rd2_out, imm_out : out std_logic_vector(63 downto 0);
             funct3_out   : out std_logic_vector(2 downto 0);
             funct7b5_out : out std_logic;
@@ -50,6 +52,7 @@ architecture test of tb_id_ex is
     signal funct3_out : std_logic_vector(2 downto 0);
     signal funct7b5_out : std_logic;
     signal rd_out   : std_logic_vector(4 downto 0);
+    signal lui_out  : std_logic;
 
 begin
 
@@ -57,12 +60,12 @@ begin
         clk => clk, reset => reset,
         reg_write_in => ctrl_in(7), mem_to_reg_in => ctrl_in(6),
         mem_read_in => ctrl_in(5), mem_write_in => ctrl_in(4), branch_in => ctrl_in(3),
-        alu_src_in => ctrl_in(2), alu_op_in => ctrl_in(1 downto 0),
+        alu_src_in => ctrl_in(2), alu_op_in => ctrl_in(1 downto 0), lui_in => '1',
         pc_in => pc_in, rd1_in => rd1_in, rd2_in => rd2_in, imm_in => imm_in,
         funct3_in => funct3_in, funct7b5_in => '0', rd_in => rd_in,
         reg_write_out => ctrl_out(7), mem_to_reg_out => ctrl_out(6),
         mem_read_out => ctrl_out(5), mem_write_out => ctrl_out(4), branch_out => ctrl_out(3),
-        alu_src_out => ctrl_out(2), alu_op_out => ctrl_out(1 downto 0),
+        alu_src_out => ctrl_out(2), alu_op_out => ctrl_out(1 downto 0), lui_out => lui_out,
         pc_out => pc_out, rd1_out => rd1_out, rd2_out => rd2_out, imm_out => imm_out,
         funct3_out => funct3_out, funct7b5_out => funct7b5_out, rd_out => rd_out
     );
@@ -73,7 +76,7 @@ begin
     begin
         wait until rising_edge(clk);
         wait for 1 ns;
-        assert ctrl_out = "00000000" and rd_out = "00000"
+        assert ctrl_out = "00000000" and rd_out = "00000" and lui_out = '0'
             report "reset should clear the control signals" severity error;
 
         reset <= '0';
@@ -85,6 +88,7 @@ begin
         assert imm_out = x"FFFFFFFFFFFFFFF0" report "imm not passed" severity error;
         assert funct3_out = "011" report "funct3 not passed" severity error;
         assert rd_out = "00110" report "rd not passed" severity error;
+        assert lui_out = '1' report "lui not passed" severity error;
 
         -- a different instruction arrives: the old one stays until the edge
         ctrl_in <= "00001001";   -- beq

@@ -8,8 +8,11 @@
 --   sd         1       X        0        0       1       0     00
 --   beq        0       X        0        0       0       1     01
 --   addi       1       0        1        0       0       0     11   (bonus)
+--   lui        1       0        1        0       0       0     00   + lui = 1 (bonus)
 --
 -- ALUOp 11 is not used by the base instructions, so it is used for "I-type ALU".
+-- lui = 1 makes the first ALU input 0, so the ALU gives 0 + imm (the rs1 bits of
+-- a lui instruction are part of its immediate, not a register number).
 --
 -- Anything else gets all zeros, so it changes nothing (works as a nop).
 
@@ -26,7 +29,8 @@ entity control is
         mem_read   : out std_logic;
         mem_write  : out std_logic;
         branch     : out std_logic;
-        alu_op     : out std_logic_vector(1 downto 0)
+        alu_op     : out std_logic_vector(1 downto 0);
+        lui        : out std_logic
     );
 end control;
 
@@ -43,6 +47,7 @@ begin
         mem_write  <= '0';
         branch     <= '0';
         alu_op     <= "00";
+        lui        <= '0';
 
         case opcode is
             when OP_RTYPE =>
@@ -67,6 +72,11 @@ begin
                 alu_src   <= '1';
                 reg_write <= '1';
                 alu_op    <= "11";
+
+            when OP_LUI =>
+                alu_src   <= '1';
+                reg_write <= '1';
+                lui       <= '1';
 
             when others =>
                 null;

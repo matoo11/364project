@@ -53,7 +53,8 @@ architecture structure of riscv_single is
             opcode                         : in  std_logic_vector(6 downto 0);
             alu_src, mem_to_reg, reg_write : out std_logic;
             mem_read, mem_write, branch    : out std_logic;
-            alu_op                         : out std_logic_vector(1 downto 0)
+            alu_op                         : out std_logic_vector(1 downto 0);
+            lui                            : out std_logic
         );
     end component;
 
@@ -111,6 +112,7 @@ architecture structure of riscv_single is
     end component;
 
     constant FOUR : std_logic_vector(63 downto 0) := x"0000000000000004";
+    constant ZEROS : std_logic_vector(63 downto 0) := (others => '0');
 
     -- fetch
     signal pc, pc_next, pc_plus4 : std_logic_vector(63 downto 0);
@@ -119,13 +121,14 @@ architecture structure of riscv_single is
     -- decode
     signal alu_src, mem_to_reg, reg_write, mem_read, mem_write, branch : std_logic;
     signal alu_op     : std_logic_vector(1 downto 0);
+    signal lui        : std_logic;
     signal rd1, rd2   : std_logic_vector(63 downto 0);   -- values of rs1 and rs2
     signal imm        : std_logic_vector(63 downto 0);
     signal write_data : std_logic_vector(63 downto 0);   -- what goes back into rd
 
     -- execute
     signal alu_ctrl      : std_logic_vector(3 downto 0);
-    signal alu_b         : std_logic_vector(63 downto 0);
+    signal alu_a, alu_b  : std_logic_vector(63 downto 0);
     signal alu_result    : std_logic_vector(63 downto 0);
     signal zero          : std_logic;
     signal imm_shifted   : std_logic_vector(63 downto 0);
@@ -156,7 +159,8 @@ begin
         mem_read   => mem_read,
         mem_write  => mem_write,
         branch     => branch,
-        alu_op     => alu_op
+        alu_op     => alu_op,
+        lui        => lui
     );
 
     regs: reg_file port map (
@@ -185,7 +189,10 @@ begin
     -- second ALU input: rs2 (R-type, beq) or the immediate (ld, sd)
     alusrc_mux: mux2 port map (a => rd2, b => imm, sel => alu_src, y => alu_b);
 
-    alu_unit: alu port map (a => rd1, b => alu_b, op => alu_ctrl, result => alu_result, zero => zero);
+    -- first ALU input: rs1, or 0 for lui (so the ALU gives 0 + imm)
+    lui_mux: mux2 port map (a => rd1, b => ZEROS, sel => lui, y => alu_a);
+
+    alu_unit: alu port map (a => alu_a, b => alu_b, op => alu_ctrl, result => alu_result, zero => zero);
 
     -- branch target = PC + (imm shifted left 1), the "Shift left 1" box on the slides
     imm_shifted <= imm(62 downto 0) & '0';

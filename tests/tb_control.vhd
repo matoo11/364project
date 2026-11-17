@@ -15,13 +15,15 @@ architecture test of tb_control is
             opcode                                   : in  std_logic_vector(6 downto 0);
             alu_src, mem_to_reg, reg_write           : out std_logic;
             mem_read, mem_write, branch              : out std_logic;
-            alu_op                                   : out std_logic_vector(1 downto 0)
+            alu_op                                   : out std_logic_vector(1 downto 0);
+            lui                                      : out std_logic
         );
     end component;
 
     signal opcode : std_logic_vector(6 downto 0);
     signal alu_src, mem_to_reg, reg_write, mem_read, mem_write, branch : std_logic;
     signal alu_op : std_logic_vector(1 downto 0);
+    signal lui    : std_logic;
 
     -- all signals in one vector, in the table's order, so each row is one compare:
     -- ALUSrc MemtoReg RegWrite MemRead MemWrite Branch ALUOp(2)
@@ -31,7 +33,8 @@ begin
 
     uut: control port map (opcode => opcode, alu_src => alu_src, mem_to_reg => mem_to_reg,
                            reg_write => reg_write, mem_read => mem_read,
-                           mem_write => mem_write, branch => branch, alu_op => alu_op);
+                           mem_write => mem_write, branch => branch, alu_op => alu_op,
+                           lui => lui);
 
     sigs <= alu_src & mem_to_reg & reg_write & mem_read & mem_write & branch & alu_op;
 
@@ -57,6 +60,11 @@ begin
         opcode <= "0010011";   -- addi
         wait for 10 ns;
         assert sigs = "10100011" report "addi signals wrong" severity error;
+        assert lui = '0' report "lui must be 0 for addi" severity error;
+
+        opcode <= "0110111";   -- lui
+        wait for 10 ns;
+        assert sigs = "10100000" and lui = '1' report "lui signals wrong" severity error;
 
         opcode <= "1111111";   -- not an instruction we know
         wait for 10 ns;

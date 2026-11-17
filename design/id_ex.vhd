@@ -19,6 +19,7 @@ entity id_ex is
         -- control: EX
         alu_src_in : in std_logic;
         alu_op_in  : in std_logic_vector(1 downto 0);
+        lui_in     : in std_logic;
 
         pc_in       : in std_logic_vector(63 downto 0);
         rd1_in      : in std_logic_vector(63 downto 0);
@@ -32,6 +33,7 @@ entity id_ex is
         mem_read_out, mem_write_out, branch_out : out std_logic;
         alu_src_out : out std_logic;
         alu_op_out  : out std_logic_vector(1 downto 0);
+        lui_out     : out std_logic;
 
         pc_out       : out std_logic_vector(63 downto 0);
         rd1_out      : out std_logic_vector(63 downto 0);
@@ -57,6 +59,7 @@ begin
                 branch_out     <= '0';
                 alu_src_out    <= '0';
                 alu_op_out     <= "00";
+                lui_out        <= '0';
                 pc_out         <= (others => '0');
                 rd1_out        <= (others => '0');
                 rd2_out        <= (others => '0');
@@ -72,6 +75,7 @@ begin
                 branch_out     <= branch_in;
                 alu_src_out    <= alu_src_in;
                 alu_op_out     <= alu_op_in;
+                lui_out        <= lui_in;
                 pc_out         <= pc_in;
                 rd1_out        <= rd1_in;
                 rd2_out        <= rd2_in;

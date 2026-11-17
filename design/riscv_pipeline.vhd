@@ -64,7 +64,8 @@ architecture structure of riscv_pipeline is
             opcode                         : in  std_logic_vector(6 downto 0);
             alu_src, mem_to_reg, reg_write : out std_logic;
             mem_read, mem_write, branch    : out std_logic;
-            alu_op                         : out std_logic_vector(1 downto 0)
+            alu_op                         : out std_logic_vector(1 downto 0);
+            lui                            : out std_logic
         );
     end component;
 
@@ -93,6 +94,7 @@ architecture structure of riscv_pipeline is
             mem_read_in, mem_write_in, branch_in : in std_logic;
             alu_src_in : in std_logic;
             alu_op_in  : in std_logic_vector(1 downto 0);
+            lui_in     : in std_logic;
             pc_in, rd1_in, rd2_in, imm_in : in std_logic_vector(63 downto 0);
             funct3_in   : in std_logic_vector(2 downto 0);
             funct7b5_in : in std_logic;
@@ -101,6 +103,7 @@ architecture structure of riscv_pipeline is
             mem_read_out, mem_write_out, branch_out : out std_logic;
             alu_src_out : out std_logic;
             alu_op_out  : out std_logic_vector(1 downto 0);
+            lui_out     : out std_logic;
             pc_out, rd1_out, rd2_out, imm_out : out std_logic_vector(63 downto 0);
             funct3_out   : out std_logic_vector(2 downto 0);
             funct7b5_out : out std_logic;
@@ -176,6 +179,7 @@ architecture structure of riscv_pipeline is
     end component;
 
     constant FOUR : std_logic_vector(63 downto 0) := x"0000000000000004";
+    constant ZEROS : std_logic_vector(63 downto 0) := (others => '0');
 
     -- IF
     signal if_pc, if_pc_next, if_pc_plus4 : std_logic_vector(63 downto 0);
@@ -187,6 +191,7 @@ architecture structure of riscv_pipeline is
     signal id_alu_src, id_mem_to_reg, id_reg_write : std_logic;
     signal id_mem_read, id_mem_write, id_branch    : std_logic;
     signal id_alu_op   : std_logic_vector(1 downto 0);
+    signal id_lui      : std_logic;
     signal id_rd1, id_rd2, id_imm : std_logic_vector(63 downto 0);
 
     -- EX (outputs of ID/EX)
@@ -194,11 +199,13 @@ architecture structure of riscv_pipeline is
     signal ex_mem_read, ex_mem_write, ex_branch   : std_logic;
     signal ex_alu_src : std_logic;
     signal ex_alu_op  : std_logic_vector(1 downto 0);
+    signal ex_lui     : std_logic;
     signal ex_pc, ex_rd1, ex_rd2, ex_imm : std_logic_vector(63 downto 0);
     signal ex_funct3   : std_logic_vector(2 downto 0);
     signal ex_funct7b5 : std_logic;
     signal ex_rd       : std_logic_vector(4 downto 0);
     signal ex_alu_ctrl      : std_logic_vector(3 downto 0);
+    signal ex_alu_a         : std_logic_vector(63 downto 0);
     signal ex_alu_b         : std_logic_vector(63 downto 0);
     signal ex_alu_result    : std_logic_vector(63 downto 0);
     signal ex_zero          : std_logic;
@@ -257,7 +264,8 @@ begin
         mem_read   => id_mem_read,
         mem_write  => id_mem_write,
         branch     => id_branch,
-        alu_op     => id_alu_op
+        alu_op     => id_alu_op,
+        lui        => id_lui
     );
 
     -- reads rs1 and rs2 for the instruction in ID; the write port is used by WB
@@ -282,13 +290,13 @@ begin
         clk => clk, reset => reset,
         reg_write_in => id_reg_write, mem_to_reg_in => id_mem_to_reg,
         mem_read_in => id_mem_read, mem_write_in => id_mem_write, branch_in => id_branch,
-        alu_src_in => id_alu_src, alu_op_in => id_alu_op,
+        alu_src_in => id_alu_src, alu_op_in => id_alu_op, lui_in => id_lui,
         pc_in => id_pc, rd1_in => id_rd1, rd2_in => id_rd2, imm_in => id_imm,
         funct3_in => id_instr(14 downto 12), funct7b5_in => id_instr(30),
         rd_in => id_instr(11 downto 7),
         reg_write_out => ex_reg_write, mem_to_reg_out => ex_mem_to_reg,
         mem_read_out => ex_mem_read, mem_write_out => ex_mem_write, branch_out => ex_branch,
-        alu_src_out => ex_alu_src, alu_op_out => ex_alu_op,
+        alu_src_out => ex_alu_src, alu_op_out => ex_alu_op, lui_out => ex_lui,
         pc_out => ex_pc, rd1_out => ex_rd1, rd2_out => ex_rd2, imm_out => ex_imm,
         funct3_out => ex_funct3, funct7b5_out => ex_funct7b5, rd_out => ex_rd
     );
@@ -301,8 +309,11 @@ begin
     -- second ALU input: rs2 (R-type, beq) or the immediate (ld, sd)
     alusrc_mux: mux2 port map (a => ex_rd2, b => ex_imm, sel => ex_alu_src, y => ex_alu_b);
 
+    -- first ALU input: rs1, or 0 for lui (so the ALU gives 0 + imm)
+    lui_mux: mux2 port map (a => ex_rd1, b => ZEROS, sel => ex_lui, y => ex_alu_a);
+
     alu_unit: alu port map (
-        a => ex_rd1, b => ex_alu_b, op => ex_alu_ctrl, result => ex_alu_result, zero => ex_zero
+        a => ex_alu_a, b => ex_alu_b, op => ex_alu_ctrl, result => ex_alu_result, zero => ex_zero
     );
 
     -- branch target = PC of the branch + (imm shifted left 1)
