@@ -10,6 +10,7 @@
 --   cpu5  p_lui.s           lui (bonus)
 --   cpu6  p_bne.s           bne (bonus)
 --   cpu7  p_slt.s           slt (bonus)
+--   cpu8  p_lb_sb.s         lb, sb (bonus)
 --
 -- The trace process prints which instruction of cpu1 is in each stage every cycle
 -- (the picture of 5 instructions in the pipeline at the same time).
@@ -34,8 +35,8 @@ architecture test of tb_riscv_pipeline is
         );
     end component;
 
-    type pc_array    is array (1 to 7) of std_logic_vector(63 downto 0);
-    type instr_array is array (1 to 7) of std_logic_vector(31 downto 0);
+    type pc_array    is array (1 to 8) of std_logic_vector(63 downto 0);
+    type instr_array is array (1 to 8) of std_logic_vector(31 downto 0);
 
     signal clk   : std_logic := '0';
     signal reset : std_logic := '1';
@@ -43,8 +44,8 @@ architecture test of tb_riscv_pipeline is
 
     signal pc    : pc_array;
     signal instr : instr_array;
-    signal dbg_reg1, dbg_reg2, dbg_reg3, dbg_reg4, dbg_reg5, dbg_reg6, dbg_reg7 : std_logic_vector(4 downto 0) := "00000";
-    signal dbg_val1, dbg_val2, dbg_val3, dbg_val4, dbg_val5, dbg_val6, dbg_val7 : std_logic_vector(63 downto 0);
+    signal dbg_reg1, dbg_reg2, dbg_reg3, dbg_reg4, dbg_reg5, dbg_reg6, dbg_reg7, dbg_reg8 : std_logic_vector(4 downto 0) := "00000";
+    signal dbg_val1, dbg_val2, dbg_val3, dbg_val4, dbg_val5, dbg_val6, dbg_val7, dbg_val8 : std_logic_vector(63 downto 0);
 
 begin
 
@@ -75,6 +76,10 @@ begin
     cpu7: riscv_pipeline generic map (PROG => 10)
         port map (clk => clk, reset => reset, pc_out => pc(7), instr_out => instr(7),
                   dbg_reg => dbg_reg7, dbg_val => dbg_val7);
+
+    cpu8: riscv_pipeline generic map (PROG => 11)
+        port map (clk => clk, reset => reset, pc_out => pc(8), instr_out => instr(8),
+                  dbg_reg => dbg_reg8, dbg_val => dbg_val8);
 
     clk <= not clk after 5 ns when not done else '0';
 
@@ -187,6 +192,12 @@ begin
         check(dbg_reg7, dbg_val7, "00110", x"0000000000000000", "p_slt: x6 = (3 < 3)");
         check(dbg_reg7, dbg_val7, "00111", x"0000000000000001", "p_slt: x7 = (-1 < 3) signed");
         check(dbg_reg7, dbg_val7, "01000", x"0000000000000000", "p_slt: x8 = (3 < -1)");
+
+        -- p_lb_sb.s
+        check(dbg_reg8, dbg_val8, "00011", x"FFFFFFFFFFFFFFFE", "p_lb_sb: x3 = lb 0xFE sign-extended");
+        check(dbg_reg8, dbg_val8, "00100", x"0000000000000041", "p_lb_sb: x4 = lb 0x41");
+        check(dbg_reg8, dbg_val8, "00101", x"000000000041FE00", "p_lb_sb: x5 = ld after two sb");
+        check(dbg_reg8, dbg_val8, "00110", x"0000000000000005", "p_lb_sb: x6 = lb of address 0");
 
         report "tb_riscv_pipeline finished";
         done <= true;

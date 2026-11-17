@@ -14,6 +14,7 @@
 --   8  p_lui.s
 --   9  p_bne.s
 --   10 p_slt.s
+--   11 p_lb_sb.s
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -202,6 +203,20 @@ package programs_pkg is
         others => NOP
     );
 
+    constant P_LB_SB : rom_type := (
+        0  => x"FFE00093",   -- addi x1, x0, -2
+        1  => x"04100113",   -- addi x2, x0, 0x41
+        2  => x"00000013",   -- nop
+        3  => x"00000013",   -- nop
+        4  => x"021000A3",   -- sb x1, 33(x0)
+        5  => x"02200123",   -- sb x2, 34(x0)
+        6  => x"02100183",   -- lb x3, 33(x0)
+        7  => x"02200203",   -- lb x4, 34(x0)
+        8  => x"02003283",   -- ld x5, 32(x0)
+        9  => x"00000303",   -- lb x6, 0(x0)
+        others => NOP
+    );
+
     function program (n : integer) return rom_type;
 
 end programs_pkg;
@@ -221,6 +236,7 @@ package body programs_pkg is
             when 8      => return P_LUI;
             when 9      => return P_BNE;
             when 10     => return P_SLT;
+            when 11     => return P_LB_SB;
             when others => return DEMO;
         end case;
     end program;
