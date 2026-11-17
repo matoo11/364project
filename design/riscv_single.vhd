@@ -66,6 +66,32 @@ architecture structure of riscv_single is
         );
     end component;
 
+    component alu_control
+        port (
+            alu_op   : in  std_logic_vector(1 downto 0);
+            funct3   : in  std_logic_vector(2 downto 0);
+            funct7b5 : in  std_logic;
+            op       : out std_logic_vector(3 downto 0)
+        );
+    end component;
+
+    component alu
+        port (
+            a, b   : in  std_logic_vector(63 downto 0);
+            op     : in  std_logic_vector(3 downto 0);
+            result : out std_logic_vector(63 downto 0);
+            zero   : out std_logic
+        );
+    end component;
+
+    component mux2
+        port (
+            a, b : in  std_logic_vector(63 downto 0);
+            sel  : in  std_logic;
+            y    : out std_logic_vector(63 downto 0)
+        );
+    end component;
+
     constant FOUR : std_logic_vector(63 downto 0) := x"0000000000000004";
 
     -- fetch
@@ -79,6 +105,15 @@ architecture structure of riscv_single is
     signal imm        : std_logic_vector(63 downto 0);
     signal write_data : std_logic_vector(63 downto 0);   -- what goes back into rd
 
+    -- execute
+    signal alu_ctrl      : std_logic_vector(3 downto 0);
+    signal alu_b         : std_logic_vector(63 downto 0);
+    signal alu_result    : std_logic_vector(63 downto 0);
+    signal zero          : std_logic;
+    signal imm_shifted   : std_logic_vector(63 downto 0);
+    signal branch_target : std_logic_vector(63 downto 0);
+    signal pc_src        : std_logic;
+
 begin
 
     ---------------------------------------------------------------- fetch
@@ -88,8 +123,8 @@ begin
 
     imem: instr_mem port map (addr => pc, instr => instr);
 
-    -- for now the PC just moves to the next instruction
-    pc_next <= pc_plus4;
+    -- PC + 4, or the branch target when the branch is taken
+    pc_mux: mux2 port map (a => pc_plus4, b => branch_target, sel => pc_src, y => pc_next);
 
     ---------------------------------------------------------------- decode
     ctrl: control port map (
@@ -118,6 +153,26 @@ begin
 
     -- write-back is not connected yet
     write_data <= (others => '0');
+
+    ---------------------------------------------------------------- execute
+    aluctl: alu_control port map (
+        alu_op   => alu_op,
+        funct3   => instr(14 downto 12),
+        funct7b5 => instr(30),
+        op       => alu_ctrl
+    );
+
+    -- second ALU input: rs2 (R-type, beq) or the immediate (ld, sd)
+    alusrc_mux: mux2 port map (a => rd2, b => imm, sel => alu_src, y => alu_b);
+
+    alu_unit: alu port map (a => rd1, b => alu_b, op => alu_ctrl, result => alu_result, zero => zero);
+
+    -- branch target = PC + (imm shifted left 1), the "Shift left 1" box on the slides
+    imm_shifted <= imm(62 downto 0) & '0';
+    branch_add: adder64 port map (a => pc, b => imm_shifted, sum => branch_target);
+
+    -- take the branch only for a branch instruction whose registers were equal
+    pc_src <= branch and zero;
 
     pc_out    <= pc;
     instr_out <= instr;
