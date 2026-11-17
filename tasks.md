@@ -215,6 +215,8 @@ All of Phase 3 is written and passes Quartus synthesis. A cycle-by-cycle model o
 
 ## Phase 4: Bonus instructions
 
+All 6 bonus instructions are written and the cycle model gives the expected registers for every test program. The "Test ..." tasks and the tag wait for a real ModelSim run.
+
 Each instruction: change the hardware, extend the part's testbench, add a test program,
 rerun every earlier test before committing.
 
@@ -222,44 +224,46 @@ rerun every earlier test before committing.
 
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [ ] | 4.1 | `addi`: control signals for opcode `0010011` | `Add addi to the control unit` |
-| [ ] | 4.2 | `addi`: ALU control for I-type ALU | `Add addi to the ALU control` |
+| [x] | 4.1 | `addi`: control signals for opcode `0010011` | `Add addi to the control unit` |
+| [x] | 4.2 | `addi`: ALU control for I-type ALU | `Add addi to the ALU control` |
 | [ ] | 4.3 | `addi`: test program + pipeline test | `Test addi` |
-| [ ] | 4.4 | `lui`: U-type in `imm_gen` + test | `Add U-type immediates` |
-| [ ] | 4.5 | `lui`: control (write `imm` to `rd`) | `Add lui to the control unit` |
+| [x] | 4.4 | `lui`: U-type in `imm_gen` + test | `Add U-type immediates` |
+| [x] | 4.5 | `lui`: control (write `imm` to `rd`) | `Add lui to the control unit` |
 | [ ] | 4.6 | `lui`: test program + pipeline test | `Test lui` |
-| [ ] | 4.7 | `bne`: branch when Zero = 0 (funct3 `001`) | `Add bne` |
+| [x] | 4.7 | `bne`: branch when Zero = 0 (funct3 `001`) | `Add bne` |
 | [ ] | 4.8 | `bne`: test program + pipeline test | `Test bne` |
 
 ### Group 2 (+1 mark)
 
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [ ] | 4.9 | `slt`: ALU operation + test | `Add slt to the ALU` |
-| [ ] | 4.10 | `slt`: ALU control (funct3 `010`) | `Add slt to the ALU control` |
+| [x] | 4.9 | `slt`: ALU operation + test | `Add slt to the ALU` |
+| [x] | 4.10 | `slt`: ALU control (funct3 `010`) | `Add slt to the ALU control` |
 | [ ] | 4.11 | `slt`: test program + pipeline test | `Test slt` |
-| [ ] | 4.12 | `lb`: byte read, sign-extended, in `data_mem` + test | `Add byte loads to the data memory` |
-| [ ] | 4.13 | `sb`: byte write in `data_mem` + test | `Add byte stores to the data memory` |
-| [ ] | 4.14 | `lb` / `sb`: pass funct3 to memory through the pipeline | `Carry funct3 to the memory stage` |
+| [x] | 4.12 | `lb`: byte read, sign-extended, in `data_mem` + test | `Add byte loads to the data memory` |
+| [x] | 4.13 | `sb`: byte write in `data_mem` + test | `Add byte stores to the data memory` |
+| [x] | 4.14 | `lb` / `sb`: pass funct3 to memory through the pipeline | `Carry funct3 to the memory stage` |
 | [ ] | 4.15 | `lb` / `sb`: test program + pipeline test | `Test lb and sb` |
-| [ ] | 4.16 | `jal`: J-type in `imm_gen` + test | `Add J-type immediates` |
-| [ ] | 4.17 | `jal`: control, jump to PC + imm | `Add jal to the control unit` |
-| [ ] | 4.18 | `jal`: write PC + 4 to `rd` with `mux3` in WB | `Write the return address for jal` |
+| [x] | 4.16 | `jal`: J-type in `imm_gen` + test | `Add J-type immediates` |
+| [x] | 4.17 | `jal`: control, jump to PC + imm | `Add jal to the control unit` |
+| [x] | 4.18 | `jal`: write PC + 4 to `rd` with `mux3` in WB | `Write the return address for jal` |
 | [ ] | 4.19 | `jal`: test program + pipeline test | `Test jal` |
 
 ### Final program
 
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [ ] | 4.20 | `programs/p_final.s`: every instruction (e.g. sum an array, store the result) | `Add the final test program` |
+| [x] | 4.20 | `programs/p_final.s`: every instruction (e.g. sum an array, store the result) | `Add the final test program` |
 | [ ] | 4.21 | Pipeline test for `p_final` | `Test the final program` |
 | [ ] | 4.22 | Git tag `final` (no commit: tag only) | – |
 
 ## Phase 5: Clean-up
 
+The Quartus project (riscv_pipeline.qpf, loaded with p_final) synthesizes with 0 errors and no latches: 14,125 logic elements (28% of the MAX 10), 0 memory bits. The register file is kept out of block RAM (AUTO_RAM_RECOGNITION OFF) so "write first half, read second half" also holds on the chip.
+
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [ ] | 5.1 | Fix every Quartus synthesis warning about latches | `Remove inferred latches` |
-| [ ] | 5.2 | Header comment in each design file (what it does, ports) | `Document every design file` |
-| [ ] | 5.3 | Header comment in each testbench (what it checks) | `Document every testbench` |
+| [x] | 5.1 | Fix every Quartus synthesis warning about latches | `Remove inferred latches` |
+| [x] | 5.2 | Header comment in each design file (what it does, ports) | `Document every design file` |
+| [x] | 5.3 | Header comment in each testbench (what it checks) | `Document every testbench` |
 | [ ] | 5.4 | RTL Viewer and waveform screenshots in `tests/screenshots/` | `Add RTL and waveform screenshots` |
