@@ -6,9 +6,13 @@
 --   cpu1  p1_alu_pipe.s     add, sub, and, or
 --   cpu2  p2_mem_pipe.s     ld, sd
 --   cpu3  p3_branch_pipe.s  beq taken, not taken, loop
+--
+-- The trace process prints which instruction of cpu1 is in each stage every cycle
+-- (the picture of 5 instructions in the pipeline at the same time).
 
 library ieee;
 use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
 
 entity tb_riscv_pipeline is
 end tb_riscv_pipeline;
@@ -53,6 +57,39 @@ begin
                   dbg_reg => dbg_reg3, dbg_val => dbg_val3);
 
     clk <= not clk after 5 ns when not done else '0';
+
+    -- There are no stalls, so an instruction simply moves one stage per clock:
+    -- what was in IF last cycle is in ID now, and so on.
+    trace: process
+
+        -- 32 bits as 8 hex digits
+        function hex (v : std_logic_vector(31 downto 0)) return string is
+            constant digits : string(1 to 16) := "0123456789ABCDEF";
+            variable s : string(1 to 8);
+        begin
+            for i in 0 to 7 loop
+                s(8 - i) := digits(to_integer(unsigned(v(4 * i + 3 downto 4 * i))) + 1);
+            end loop;
+            return s;
+        end function;
+
+        type stages is array (1 to 5) of std_logic_vector(31 downto 0);   -- IF ID EX MEM WB
+        variable st    : stages := (others => (others => '0'));
+        variable cycle : integer := 0;
+
+    begin
+        wait until reset = '0';
+        while cycle < 14 loop
+            -- look in the middle of the cycle, when the instruction in IF is stable
+            wait until falling_edge(clk);
+            st := instr(1) & st(1 to 4);   -- shift everything one stage on
+            report "cycle " & integer'image(cycle) &
+                   "   IF " & hex(st(1)) & "   ID " & hex(st(2)) & "   EX " & hex(st(3)) &
+                   "   MEM " & hex(st(4)) & "   WB " & hex(st(5));
+            cycle := cycle + 1;
+        end loop;
+        wait;
+    end process;
 
     process
 
