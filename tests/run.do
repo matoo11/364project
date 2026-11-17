@@ -13,10 +13,11 @@ set tb $1
 vlib work
 vmap work work
 
-# the package goes first because the other files use it
+# the packages go first because the other files use them
 vcom -93 -work work design/riscv_pkg.vhd
+vcom -93 -work work design/programs_pkg.vhd
 foreach f [lsort [glob design/*.vhd]] {
-    if {$f != "design/riscv_pkg.vhd"} {
+    if {[string match "*_pkg.vhd" $f] == 0} {
         vcom -93 -work work $f
     }
 }

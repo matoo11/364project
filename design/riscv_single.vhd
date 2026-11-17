@@ -8,6 +8,9 @@ use ieee.std_logic_1164.all;
 use work.riscv_pkg.all;
 
 entity riscv_single is
+    generic (
+        PROG : integer := 1   -- which test program is in the instruction memory
+    );
     port (
         clk   : in  std_logic;
         reset : in  std_logic;
@@ -35,6 +38,7 @@ architecture structure of riscv_single is
     end component;
 
     component instr_mem
+        generic (PROG : integer);
         port (
             addr  : in  std_logic_vector(63 downto 0);
             instr : out std_logic_vector(31 downto 0)
@@ -133,7 +137,7 @@ begin
 
     pc_add4: adder64 port map (a => pc, b => FOUR, sum => pc_plus4);
 
-    imem: instr_mem port map (addr => pc, instr => instr);
+    imem: instr_mem generic map (PROG => PROG) port map (addr => pc, instr => instr);
 
     -- PC + 4, or the branch target when the branch is taken
     pc_mux: mux2 port map (a => pc_plus4, b => branch_target, sel => pc_src, y => pc_next);

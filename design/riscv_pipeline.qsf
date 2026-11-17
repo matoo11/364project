@@ -25,3 +25,5 @@ set_global_assignment -name VHDL_FILE imm_gen.vhd
 set_global_assignment -name VHDL_FILE alu.vhd
 set_global_assignment -name VHDL_FILE alu_control.vhd
 set_global_assignment -name VHDL_FILE control.vhd
+set_global_assignment -name VHDL_FILE programs_pkg.vhd
+set_global_assignment -name VHDL_FILE riscv_single.vhd
