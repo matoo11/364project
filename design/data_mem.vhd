@@ -29,6 +29,7 @@ architecture behavior of data_mem is
     signal ram : ram_type := (
         0      => x"0000000000000005",   -- address 0
         1      => x"0000000000000007",   -- address 8
+        2      => x"000000000000000F",   -- address 16 (15, the loop limit in p3_branch.s)
         others => (others => '0')
     );
 

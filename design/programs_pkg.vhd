@@ -6,6 +6,7 @@
 --   0  small demo: ld, ld, add, sd (used by tb_instr_mem)
 --   1  p1_alu.s
 --   2  p2_mem.s
+--   3  p3_branch.s
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -48,6 +49,23 @@ package programs_pkg is
         others => NOP
     );
 
+    constant P3_BRANCH : rom_type := (
+        0  => x"00003083",   -- ld x1, 0(x0)
+        1  => x"00803103",   -- ld x2, 8(x0)
+        2  => x"00208463",   -- beq x1, x2, skip1
+        3  => x"002081B3",   -- add x3, x1, x2
+        4  => x"00108463",   -- skip1: beq x1, x1, skip2
+        5  => x"00108233",   -- add x4, x1, x1
+        6  => x"002102B3",   -- skip2: add x5, x2, x2
+        7  => x"01003403",   -- ld x8, 16(x0)
+        8  => x"00130333",   -- loop: add x6, x6, x1
+        9  => x"00830463",   -- beq x6, x8, out
+        10 => x"FE000CE3",   -- beq x0, x0, loop
+        11 => x"000304B3",   -- out: add x9, x6, x0
+        12 => x"00000063",   -- done: beq x0, x0, done
+        others => NOP
+    );
+
     function program (n : integer) return rom_type;
 
 end programs_pkg;
@@ -59,6 +77,7 @@ package body programs_pkg is
         case n is
             when 1      => return P1_ALU;
             when 2      => return P2_MEM;
+            when 3      => return P3_BRANCH;
             when others => return DEMO;
         end case;
     end program;
