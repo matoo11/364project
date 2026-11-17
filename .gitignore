@@ -7,3 +7,19 @@
 # OS
 Thumbs.db
 desktop.ini
+
+# Quartus output
+db/
+incremental_db/
+output_files/
+simulation/
+*.qws
+*.rpt
+*.summary
+*.smsg
+
+# ModelSim output
+work/
+transcript
+*.wlf
+modelsim.ini
