@@ -3,84 +3,171 @@
 Only the coding part: the VHDL design and its tests. The README, research, report and
 slides come after the processor works.
 
-Rules for every task:
+**One task = one commit.** Do the task, check it, commit with the message in the table,
+then tick the box.
+
+Rules:
 - VHDL-93, `ieee.std_logic_1164` + `ieee.numeric_std`, one entity per file in `design/`.
-- Every part has a testbench in `tests/` that checks its outputs with `assert`s, so a
-  wrong value shows as an error in ModelSim instead of needing to read the waveform.
-- Tick a box only when the testbench passes. Commit after each ticked task.
+- Testbenches go in `tests/` and check results with `assert`, so a wrong value shows as an
+  error in ModelSim.
+- A part is only done when its testbench passes.
 
 ## Phase 0: Setup
 
-- [ ] 0.1 Install ModelSim-Intel Starter 17.1
-- [ ] 0.2 Install RARS (to assemble test programs and get the expected results)
-- [ ] 0.3 Quartus project `design/riscv_pipeline.qpf`: MAX 10 `10M50DAF484C7G`, VHDL-93
-- [ ] 0.4 `tests/run.do`: ModelSim script that compiles `design/*.vhd` plus one testbench and runs it
-- [ ] 0.5 `design/riscv_pkg.vhd`: shared constants (opcodes, ALU operation codes) so every file uses the same values
+| ✓ | # | Task | Commit message |
+|---|---|---|---|
+| [ ] | 0.1 | Install ModelSim-Intel Starter 17.1 (no commit: software only) | – |
+| [ ] | 0.2 | Install RARS (no commit: software only) | – |
+| [ ] | 0.3 | Create the Quartus project `design/riscv_pipeline.qpf` / `.qsf` (MAX 10 `10M50DAF484C7G`, VHDL-93) | `Create the Quartus project` |
+| [ ] | 0.4 | Add Quartus output folders (`db/`, `incremental_db/`, `output_files/`, `simulation/`, `work/`) to `.gitignore` | `Ignore Quartus and ModelSim output` |
+| [ ] | 0.5 | `tests/run.do`: compile `design/*.vhd` + one testbench and run it | `Add the ModelSim run script` |
+| [ ] | 0.6 | `design/riscv_pkg.vhd`: opcode constants | `Add opcode constants` |
+| [ ] | 0.7 | `riscv_pkg.vhd`: ALU operation codes | `Add ALU operation codes` |
 
 ## Phase 1: Components
 
-| # | File | Inputs → outputs | The testbench checks |
+### Simple parts
+
+| ✓ | # | Task | Commit message |
 |---|---|---|---|
-| 1.1 | `mux2.vhd` | `a, b, sel` → `y` (32-bit) | `sel=0` gives `a`, `sel=1` gives `b` |
-| 1.2 | `mux3.vhd` | `a, b, c, sel(1:0)` → `y` | each select value (needed for WB: ALU / memory / PC+4 for `jal`) |
-| 1.3 | `adder32.vhd` | `a, b` → `sum` | 0+4, PC+4, negative offset, overflow wraps |
-| 1.4 | `pc_reg.vhd` | `clk, reset, pc_next` → `pc` | reset gives 0; loads `pc_next` on the rising edge |
-| 1.5 | `instr_mem.vhd` | `addr` → `instr` | reads the program word by word (address / 4) |
-| 1.6 | `reg_file.vhd` | `clk, we, rs1, rs2, rd, wd` → `rd1, rd2` | write then read back; two reads at once; writes to `x0` ignored |
-| 1.7 | `imm_gen.vhd` | `instr` → `imm` | one real instruction of each format I, S, B, U, J, positive and negative |
-| 1.8 | `alu.vhd` | `a, b, op` → `result, zero` | add, sub, and, or, slt (signed, both ways); `zero` = 1 only when result = 0 |
-| 1.9 | `alu_control.vhd` | `alu_op, funct3, funct7b5` → `op` | `add`/`sub`/`and`/`or`/`slt`, loads/stores use add, branches use sub |
-| 1.10 | `control.vhd` | `opcode` → `RegWrite, ALUSrc, MemRead, MemWrite, MemtoReg, Branch, ALUOp` | the full signal table for R, `lw`, `sw`, `beq` |
-| 1.11 | `data_mem.vhd` | `clk, addr, wd, MemRead, MemWrite` → `rd` | store then load; nothing written when `MemWrite=0` |
+| [ ] | 1.1 | `mux2.vhd`: 2-to-1, 32-bit | `Add the 2-to-1 mux` |
+| [ ] | 1.2 | `tb_mux2.vhd`: `sel=0` → `a`, `sel=1` → `b` | `Test the 2-to-1 mux` |
+| [ ] | 1.3 | `mux3.vhd`: 3-to-1, 32-bit (WB: ALU / memory / PC+4) | `Add the 3-to-1 mux` |
+| [ ] | 1.4 | `tb_mux3.vhd`: each select value | `Test the 3-to-1 mux` |
+| [ ] | 1.5 | `adder32.vhd`: 32-bit adder | `Add the 32-bit adder` |
+| [ ] | 1.6 | `tb_adder32.vhd`: 0+4, PC+4, negative offset, wrap-around | `Test the 32-bit adder` |
+| [ ] | 1.7 | `pc_reg.vhd`: PC register, synchronous reset to 0 | `Add the PC register` |
+| [ ] | 1.8 | `tb_pc_reg.vhd`: reset, loads on rising edge, holds between edges | `Test the PC register` |
+
+### Memories
+
+| ✓ | # | Task | Commit message |
+|---|---|---|---|
+| [ ] | 1.9 | `instr_mem.vhd`: ROM, 64 words, word address = `addr / 4` | `Add the instruction memory` |
+| [ ] | 1.10 | `tb_instr_mem.vhd`: reads words 0, 1, 2 at addresses 0, 4, 8 | `Test the instruction memory` |
+| [ ] | 1.11 | `data_mem.vhd`: RAM, 64 words, word read / write | `Add the data memory` |
+| [ ] | 1.12 | `tb_data_mem.vhd`: store then load; no write when `MemWrite=0` | `Test the data memory` |
+
+### Register file
+
+| ✓ | # | Task | Commit message |
+|---|---|---|---|
+| [ ] | 1.13 | `reg_file.vhd`: 32 × 32-bit, 2 read ports, 1 write port, `x0` = 0 | `Add the register file` |
+| [ ] | 1.14 | `tb_reg_file.vhd`: write then read back; two reads at once; writes to `x0` ignored | `Test the register file` |
+
+### Immediate generator
+
+| ✓ | # | Task | Commit message |
+|---|---|---|---|
+| [ ] | 1.15 | `imm_gen.vhd`: I-type and S-type | `Add the immediate generator for I and S types` |
+| [ ] | 1.16 | `tb_imm_gen.vhd`: `lw` and `sw` immediates, positive and negative | `Test I and S immediates` |
+| [ ] | 1.17 | `imm_gen.vhd`: add B-type | `Add B-type immediates` |
+| [ ] | 1.18 | `tb_imm_gen.vhd`: `beq` forward and backward | `Test B-type immediates` |
+
+### ALU
+
+| ✓ | # | Task | Commit message |
+|---|---|---|---|
+| [ ] | 1.19 | `alu.vhd`: add, sub, and, or + Zero flag | `Add the ALU` |
+| [ ] | 1.20 | `tb_alu.vhd`: each operation, Zero = 1 only when result = 0 | `Test the ALU` |
+| [ ] | 1.21 | `alu_control.vhd`: ALUOp + funct3 + funct7 bit → ALU operation | `Add the ALU control` |
+| [ ] | 1.22 | `tb_alu_control.vhd`: loads/stores → add, branch → sub, R-type → by funct | `Test the ALU control` |
+
+### Control unit
+
+| ✓ | # | Task | Commit message |
+|---|---|---|---|
+| [ ] | 1.23 | `control.vhd`: R-type, `lw`, `sw`, `beq` | `Add the control unit` |
+| [ ] | 1.24 | `tb_control.vhd`: the full signal table for those 4 opcodes | `Test the control unit` |
 
 ## Phase 2: Single-cycle processor (the backup)
 
-- [ ] 2.1 `riscv_single.vhd`: connect all Phase 1 parts like the chapter 4 datapath
-- [ ] 2.2 `programs/p1_alu.s`: `add`, `sub`, `and`, `or`
-- [ ] 2.3 `programs/p2_mem.s`: `sw` then `lw` back
-- [ ] 2.4 `programs/p3_branch.s`: `beq` taken and not taken
-- [ ] 2.5 Assemble each in RARS; put the machine code in `instr_mem`
-- [ ] 2.6 `tests/tb_riscv_single.vhd`: run each program and assert the final registers / memory match RARS
-- [ ] 2.7 Git tag `single-cycle-working`
+| ✓ | # | Task | Commit message |
+|---|---|---|---|
+| [ ] | 2.1 | `riscv_single.vhd`: IF part (PC, PC+4 adder, instruction memory) | `Single-cycle: connect the fetch stage` |
+| [ ] | 2.2 | Add decode: control, register file, immediate generator | `Single-cycle: connect decode` |
+| [ ] | 2.3 | Add execute: ALU control, ALUSrc mux, ALU, branch adder, PC mux | `Single-cycle: connect execute and branching` |
+| [ ] | 2.4 | Add memory and write-back: data memory, MemtoReg mux | `Single-cycle: connect memory and write-back` |
+| [ ] | 2.5 | `programs/p1_alu.s` + its machine code from RARS | `Add the ALU test program` |
+| [ ] | 2.6 | `tb_riscv_single.vhd`: run p1, assert final registers | `Test the single-cycle processor with ALU instructions` |
+| [ ] | 2.7 | `programs/p2_mem.s` + machine code | `Add the load/store test program` |
+| [ ] | 2.8 | `tb_riscv_single.vhd`: run p2, assert registers and memory | `Test the single-cycle processor with loads and stores` |
+| [ ] | 2.9 | `programs/p3_branch.s` + machine code (taken and not taken) | `Add the branch test program` |
+| [ ] | 2.10 | `tb_riscv_single.vhd`: run p3, assert registers | `Test the single-cycle processor with branches` |
+| [ ] | 2.11 | Git tag `single-cycle-working` (no commit: tag only) | – |
 
 ## Phase 3: Pipeline
 
-| # | File | Carries |
-|---|---|---|
-| 3.1 | `if_id.vhd` | PC, instruction |
-| 3.2 | `id_ex.vhd` | PC, `rd1`, `rd2`, immediate, `rd`, funct3, funct7 bit, EX + MEM + WB control |
-| 3.3 | `ex_mem.vhd` | branch target, Zero, ALU result, `rd2` (store data), `rd`, MEM + WB control |
-| 3.4 | `mem_wb.vhd` | memory data, ALU result, `rd`, WB control |
-
-- [ ] 3.1-3.4 each register: testbench checks it holds its inputs until the next clock edge and clears on reset
-- [ ] 3.5 `riscv_pipeline.vhd`: the single-cycle datapath split into 5 stages with the 4 registers between them
-- [ ] 3.6 The register write uses `rd` and `RegWrite` from MEM/WB, not from the current instruction
-- [ ] 3.7 Programs 1-3 rewritten with `nop`s (3 between dependent instructions, after each branch)
-- [ ] 3.8 `tests/tb_riscv_pipeline.vhd`: same checks as 2.6, all programs pass
-- [ ] 3.9 Testbench prints which instruction is in each stage every cycle (for the 5-instructions-at-once screenshot)
-- [ ] 3.10 Git tag `pipeline-working`
+| ✓ | # | Task | Commit message |
+|---|---|---|---|
+| [ ] | 3.1 | `if_id.vhd`: PC, instruction | `Add the IF/ID pipeline register` |
+| [ ] | 3.2 | `tb_if_id.vhd`: holds until the clock edge, clears on reset | `Test the IF/ID register` |
+| [ ] | 3.3 | `id_ex.vhd`: PC, `rd1`, `rd2`, imm, `rd`, funct bits, EX/MEM/WB control | `Add the ID/EX pipeline register` |
+| [ ] | 3.4 | `tb_id_ex.vhd` | `Test the ID/EX register` |
+| [ ] | 3.5 | `ex_mem.vhd`: branch target, Zero, ALU result, store data, `rd`, MEM/WB control | `Add the EX/MEM pipeline register` |
+| [ ] | 3.6 | `tb_ex_mem.vhd` | `Test the EX/MEM register` |
+| [ ] | 3.7 | `mem_wb.vhd`: memory data, ALU result, `rd`, WB control | `Add the MEM/WB pipeline register` |
+| [ ] | 3.8 | `tb_mem_wb.vhd` | `Test the MEM/WB register` |
+| [ ] | 3.9 | `riscv_pipeline.vhd`: IF stage + IF/ID | `Pipeline: fetch stage` |
+| [ ] | 3.10 | Add ID stage + ID/EX | `Pipeline: decode stage` |
+| [ ] | 3.11 | Add EX stage + EX/MEM | `Pipeline: execute stage` |
+| [ ] | 3.12 | Add MEM stage + MEM/WB | `Pipeline: memory stage` |
+| [ ] | 3.13 | Add WB: register write uses `rd` and `RegWrite` from MEM/WB | `Pipeline: write-back stage` |
+| [ ] | 3.14 | Branch decided in MEM: PC mux uses EX/MEM branch target and Zero | `Pipeline: take branches from the EX/MEM register` |
+| [ ] | 3.15 | Rewrite p1-p3 with `nop`s (`programs/*_pipe.s`) + machine code | `Add nops to the test programs for the pipeline` |
+| [ ] | 3.16 | `tb_riscv_pipeline.vhd`: run p1, assert registers | `Test the pipeline with ALU instructions` |
+| [ ] | 3.17 | Run p2 | `Test the pipeline with loads and stores` |
+| [ ] | 3.18 | Run p3 | `Test the pipeline with branches` |
+| [ ] | 3.19 | Testbench prints the instruction in each stage every cycle | `Show each pipeline stage in the testbench output` |
+| [ ] | 3.20 | Git tag `pipeline-working` (no commit: tag only) | – |
 
 ## Phase 4: Bonus instructions
 
-Each one: update `control`, `alu_control` / `alu` / `imm_gen` / `data_mem` as needed,
-extend their testbenches, add a test program, rerun **all** earlier tests.
+Each instruction: change the hardware, extend the part's testbench, add a test program,
+rerun every earlier test before committing.
 
-Group 1:
-- [ ] 4.1 `addi`: I-type ALU, ALUSrc = immediate
-- [ ] 4.2 `lui`: U-type, writes `imm` (upper 20 bits) to `rd`
-- [ ] 4.3 `bne`: branch when Zero = 0
+### Group 1 (+1 mark)
 
-Group 2:
-- [ ] 4.4 `slt`: ALU sets 1 if `a < b` (signed)
-- [ ] 4.5 `lb` / `sb`: byte load (sign-extended) and byte store, using funct3 in `data_mem`
-- [ ] 4.6 `jal`: jump to PC + imm, write PC + 4 to `rd` (uses `mux3` in WB)
+| ✓ | # | Task | Commit message |
+|---|---|---|---|
+| [ ] | 4.1 | `addi`: control signals for opcode `0010011` | `Add addi to the control unit` |
+| [ ] | 4.2 | `addi`: ALU control for I-type ALU | `Add addi to the ALU control` |
+| [ ] | 4.3 | `addi`: test program + pipeline test | `Test addi` |
+| [ ] | 4.4 | `lui`: U-type in `imm_gen` + test | `Add U-type immediates` |
+| [ ] | 4.5 | `lui`: control (write `imm` to `rd`) | `Add lui to the control unit` |
+| [ ] | 4.6 | `lui`: test program + pipeline test | `Test lui` |
+| [ ] | 4.7 | `bne`: branch when Zero = 0 (funct3 `001`) | `Add bne` |
+| [ ] | 4.8 | `bne`: test program + pipeline test | `Test bne` |
 
-- [ ] 4.7 `programs/p_final.s`: one program using every instruction (e.g. sum an array, store the result)
-- [ ] 4.8 Every testbench passes; git tag `final`
+### Group 2 (+1 mark)
 
-## Phase 5: Check before writing the report
+| ✓ | # | Task | Commit message |
+|---|---|---|---|
+| [ ] | 4.9 | `slt`: ALU operation + test | `Add slt to the ALU` |
+| [ ] | 4.10 | `slt`: ALU control (funct3 `010`) | `Add slt to the ALU control` |
+| [ ] | 4.11 | `slt`: test program + pipeline test | `Test slt` |
+| [ ] | 4.12 | `lb`: byte read, sign-extended, in `data_mem` + test | `Add byte loads to the data memory` |
+| [ ] | 4.13 | `sb`: byte write in `data_mem` + test | `Add byte stores to the data memory` |
+| [ ] | 4.14 | `lb` / `sb`: pass funct3 to memory through the pipeline | `Carry funct3 to the memory stage` |
+| [ ] | 4.15 | `lb` / `sb`: test program + pipeline test | `Test lb and sb` |
+| [ ] | 4.16 | `jal`: J-type in `imm_gen` + test | `Add J-type immediates` |
+| [ ] | 4.17 | `jal`: control, jump to PC + imm | `Add jal to the control unit` |
+| [ ] | 4.18 | `jal`: write PC + 4 to `rd` with `mux3` in WB | `Write the return address for jal` |
+| [ ] | 4.19 | `jal`: test program + pipeline test | `Test jal` |
 
-- [ ] 5.1 Quartus Analysis & Synthesis: no errors, no latches inferred
-- [ ] 5.2 RTL Viewer screenshot of the top level and each part (for the report)
-- [ ] 5.3 Waveform screenshot of every component testbench in `tests/screenshots/`
-- [ ] 5.4 Clean up: comments at the top of each file saying what it does and its ports
+### Final program
+
+| ✓ | # | Task | Commit message |
+|---|---|---|---|
+| [ ] | 4.20 | `programs/p_final.s`: every instruction (e.g. sum an array, store the result) | `Add the final test program` |
+| [ ] | 4.21 | Pipeline test for `p_final` | `Test the final program` |
+| [ ] | 4.22 | Git tag `final` (no commit: tag only) | – |
+
+## Phase 5: Clean-up
+
+| ✓ | # | Task | Commit message |
+|---|---|---|---|
+| [ ] | 5.1 | Fix every Quartus synthesis warning about latches | `Remove inferred latches` |
+| [ ] | 5.2 | Header comment in each design file (what it does, ports) | `Document every design file` |
+| [ ] | 5.3 | Header comment in each testbench (what it checks) | `Document every testbench` |
+| [ ] | 5.4 | RTL Viewer and waveform screenshots in `tests/screenshots/` | `Add RTL and waveform screenshots` |
