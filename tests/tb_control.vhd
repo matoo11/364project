@@ -1,0 +1,65 @@
+-- tb_control.vhd
+-- Checks every row of the control table for R-type, ld, sd and beq,
+-- and that an unknown opcode turns everything off.
+
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity tb_control is
+end tb_control;
+
+architecture test of tb_control is
+
+    component control
+        port (
+            opcode                                   : in  std_logic_vector(6 downto 0);
+            alu_src, mem_to_reg, reg_write           : out std_logic;
+            mem_read, mem_write, branch              : out std_logic;
+            alu_op                                   : out std_logic_vector(1 downto 0)
+        );
+    end component;
+
+    signal opcode : std_logic_vector(6 downto 0);
+    signal alu_src, mem_to_reg, reg_write, mem_read, mem_write, branch : std_logic;
+    signal alu_op : std_logic_vector(1 downto 0);
+
+    -- all signals in one vector, in the table's order, so each row is one compare:
+    -- ALUSrc MemtoReg RegWrite MemRead MemWrite Branch ALUOp(2)
+    signal sigs : std_logic_vector(7 downto 0);
+
+begin
+
+    uut: control port map (opcode => opcode, alu_src => alu_src, mem_to_reg => mem_to_reg,
+                           reg_write => reg_write, mem_read => mem_read,
+                           mem_write => mem_write, branch => branch, alu_op => alu_op);
+
+    sigs <= alu_src & mem_to_reg & reg_write & mem_read & mem_write & branch & alu_op;
+
+    process
+    begin
+        opcode <= "0110011";   -- R-type
+        wait for 10 ns;
+        assert sigs = "00100010" report "R-type signals wrong" severity error;
+
+        opcode <= "0000011";   -- ld
+        wait for 10 ns;
+        assert sigs = "11110000" report "ld signals wrong" severity error;
+
+        -- sd and beq: MemtoReg is X in the table, our design gives 0
+        opcode <= "0100011";   -- sd
+        wait for 10 ns;
+        assert sigs = "10001000" report "sd signals wrong" severity error;
+
+        opcode <= "1100011";   -- beq
+        wait for 10 ns;
+        assert sigs = "00000101" report "beq signals wrong" severity error;
+
+        opcode <= "1111111";   -- not an instruction we know
+        wait for 10 ns;
+        assert sigs = "00000000" report "unknown opcode should do nothing" severity error;
+
+        report "tb_control finished";
+        wait;
+    end process;
+
+end test;
