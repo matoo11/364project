@@ -1,0 +1,68 @@
+-- control.vhd
+-- Main control unit: looks at the opcode and sets the control signals
+-- (slide 25 and the "Datapath With Control" slide).
+--
+--            ALUSrc MemtoReg RegWrite MemRead MemWrite Branch ALUOp
+--   R-type     0       0        1        0       0       0     10
+--   ld         1       1        1        1       0       0     00
+--   sd         1       X        0        0       1       0     00
+--   beq        0       X        0        0       0       1     01
+--
+-- Anything else gets all zeros, so it changes nothing (works as a nop).
+
+library ieee;
+use ieee.std_logic_1164.all;
+use work.riscv_pkg.all;
+
+entity control is
+    port (
+        opcode     : in  std_logic_vector(6 downto 0);
+        alu_src    : out std_logic;
+        mem_to_reg : out std_logic;
+        reg_write  : out std_logic;
+        mem_read   : out std_logic;
+        mem_write  : out std_logic;
+        branch     : out std_logic;
+        alu_op     : out std_logic_vector(1 downto 0)
+    );
+end control;
+
+architecture behavior of control is
+begin
+
+    process (opcode)
+    begin
+        -- start from "do nothing" and turn on only what the instruction needs
+        alu_src    <= '0';
+        mem_to_reg <= '0';
+        reg_write  <= '0';
+        mem_read   <= '0';
+        mem_write  <= '0';
+        branch     <= '0';
+        alu_op     <= "00";
+
+        case opcode is
+            when OP_RTYPE =>
+                reg_write <= '1';
+                alu_op    <= "10";
+
+            when OP_LOAD =>
+                alu_src    <= '1';
+                mem_to_reg <= '1';
+                reg_write  <= '1';
+                mem_read   <= '1';
+
+            when OP_STORE =>
+                alu_src   <= '1';
+                mem_write <= '1';
+
+            when OP_BRANCH =>
+                branch <= '1';
+                alu_op <= "01";
+
+            when others =>
+                null;
+        end case;
+    end process;
+
+end behavior;
