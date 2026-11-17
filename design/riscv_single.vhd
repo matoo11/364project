@@ -198,8 +198,9 @@ begin
     imm_shifted <= imm(62 downto 0) & '0';
     branch_add: adder64 port map (a => pc, b => imm_shifted, sum => branch_target);
 
-    -- take the branch only for a branch instruction whose registers were equal
-    pc_src <= branch and zero;
+    -- take the branch for beq when the registers are equal (zero = 1)
+    -- and for bne when they are not (zero = 0); funct3 bit 0 is 0 for beq, 1 for bne
+    pc_src <= branch and (zero xor instr(12));
 
     ---------------------------------------------------------------- memory
     -- the ALU result is the address, rs2 is the value sd stores

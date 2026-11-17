@@ -1,7 +1,8 @@
 -- ex_mem.vhd
 -- Pipeline register between EX and MEM.
 -- Carries the ALU result (the address for ld/sd), the value sd stores,
--- the branch target and Zero (the branch is decided in MEM, slide 86),
+-- the branch target and Zero (the branch is decided in MEM, slide 86; for bne the
+-- pipeline puts "not zero" here, so it is really "the branch condition is true"),
 -- the destination register, and the M and WB control signals.
 
 library ieee;

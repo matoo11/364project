@@ -209,6 +209,7 @@ architecture structure of riscv_pipeline is
     signal ex_alu_b         : std_logic_vector(63 downto 0);
     signal ex_alu_result    : std_logic_vector(63 downto 0);
     signal ex_zero          : std_logic;
+    signal ex_cond          : std_logic;   -- 1 = the branch condition is true
     signal ex_imm_shifted   : std_logic_vector(63 downto 0);
     signal ex_branch_target : std_logic_vector(63 downto 0);
 
@@ -316,6 +317,10 @@ begin
         a => ex_alu_a, b => ex_alu_b, op => ex_alu_ctrl, result => ex_alu_result, zero => ex_zero
     );
 
+    -- beq branches when the registers are equal (zero = 1), bne when they are not;
+    -- funct3 bit 0 is 0 for beq and 1 for bne
+    ex_cond <= ex_zero xor ex_funct3(0);
+
     -- branch target = PC of the branch + (imm shifted left 1)
     ex_imm_shifted <= ex_imm(62 downto 0) & '0';
     branch_add: adder64 port map (a => ex_pc, b => ex_imm_shifted, sum => ex_branch_target);
@@ -325,7 +330,7 @@ begin
         clk => clk, reset => reset,
         reg_write_in => ex_reg_write, mem_to_reg_in => ex_mem_to_reg,
         mem_read_in => ex_mem_read, mem_write_in => ex_mem_write, branch_in => ex_branch,
-        branch_target_in => ex_branch_target, zero_in => ex_zero,
+        branch_target_in => ex_branch_target, zero_in => ex_cond,
         alu_result_in => ex_alu_result, rd2_in => ex_rd2, rd_in => ex_rd,
         reg_write_out => mem_reg_write, mem_to_reg_out => mem_mem_to_reg,
         mem_read_out => mem_mem_read, mem_write_out => mem_mem_write, branch_out => mem_branch,
