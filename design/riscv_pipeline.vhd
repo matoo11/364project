@@ -154,6 +154,27 @@ architecture structure of riscv_pipeline is
         );
     end component;
 
+    component data_mem
+        port (
+            clk                 : in  std_logic;
+            addr, wd            : in  std_logic_vector(63 downto 0);
+            mem_read, mem_write : in  std_logic;
+            rd                  : out std_logic_vector(63 downto 0)
+        );
+    end component;
+
+    component mem_wb
+        port (
+            clk, reset : in std_logic;
+            reg_write_in, mem_to_reg_in : in std_logic;
+            mem_data_in, alu_result_in  : in std_logic_vector(63 downto 0);
+            rd_in : in std_logic_vector(4 downto 0);
+            reg_write_out, mem_to_reg_out : out std_logic;
+            mem_data_out, alu_result_out  : out std_logic_vector(63 downto 0);
+            rd_out : out std_logic_vector(4 downto 0)
+        );
+    end component;
+
     constant FOUR : std_logic_vector(63 downto 0) := x"0000000000000004";
 
     -- IF
@@ -192,6 +213,12 @@ architecture structure of riscv_pipeline is
     signal mem_alu_result    : std_logic_vector(63 downto 0);
     signal mem_rd2           : std_logic_vector(63 downto 0);
     signal mem_rd            : std_logic_vector(4 downto 0);
+    signal mem_data          : std_logic_vector(63 downto 0);   -- value loaded by ld
+
+    -- WB (outputs of MEM/WB)
+    signal wb_mem_to_reg  : std_logic;
+    signal wb_mem_data    : std_logic_vector(63 downto 0);
+    signal wb_alu_result  : std_logic_vector(63 downto 0);
 
     -- WB (what gets written back into the register file)
     signal wb_reg_write : std_logic;
@@ -248,10 +275,8 @@ begin
 
     immgen: imm_gen port map (instr => id_instr, imm => id_imm);
 
-    -- write-back is not connected yet
-    wb_reg_write <= '0';
-    wb_rd        <= "00000";
-    wb_data      <= (others => '0');
+    -- the value to write back is not connected yet
+    wb_data <= (others => '0');
 
     ---------------------------------------------------------------- ID/EX
     idex: id_ex port map (
@@ -296,6 +321,25 @@ begin
         mem_read_out => mem_mem_read, mem_write_out => mem_mem_write, branch_out => mem_branch,
         branch_target_out => mem_branch_target, zero_out => mem_zero,
         alu_result_out => mem_alu_result, rd2_out => mem_rd2, rd_out => mem_rd
+    );
+
+    ---------------------------------------------------------------- MEM
+    dmem: data_mem port map (
+        clk       => clk,
+        addr      => mem_alu_result,
+        wd        => mem_rd2,
+        mem_read  => mem_mem_read,
+        mem_write => mem_mem_write,
+        rd        => mem_data
+    );
+
+    ---------------------------------------------------------------- MEM/WB
+    memwb: mem_wb port map (
+        clk => clk, reset => reset,
+        reg_write_in => mem_reg_write, mem_to_reg_in => mem_mem_to_reg,
+        mem_data_in => mem_data, alu_result_in => mem_alu_result, rd_in => mem_rd,
+        reg_write_out => wb_reg_write, mem_to_reg_out => wb_mem_to_reg,
+        mem_data_out => wb_mem_data, alu_result_out => wb_alu_result, rd_out => wb_rd
     );
 
 end structure;
