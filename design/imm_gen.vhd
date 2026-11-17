@@ -3,6 +3,11 @@
 -- and sign-extends them to 64 bits. Which bits depends on the format:
 --   I-type (ld, addi)  imm[11:0] = instr[31:20]
 --   S-type (sd)        imm[11:0] = instr[31:25] & instr[11:7]
+--   B-type (beq)       imm[12:1] = instr[31] & instr[7] & instr[30:25] & instr[11:8]
+--
+-- For branches the output is the offset divided by 2 (bit 0 is always 0 so it is not
+-- stored in the instruction). Like slide 17, the datapath shifts it left 1 place
+-- before adding it to the PC.
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -30,6 +35,8 @@ begin
                 imm <= sign & instr(31 downto 20);
             when OP_STORE =>
                 imm <= sign & instr(31 downto 25) & instr(11 downto 7);
+            when OP_BRANCH =>
+                imm <= sign & instr(31) & instr(7) & instr(30 downto 25) & instr(11 downto 8);
             when others =>
                 imm <= (others => '0');   -- R-type has no immediate
         end case;
