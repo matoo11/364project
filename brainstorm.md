@@ -43,6 +43,38 @@ Pipelined needs only groups 1-2 (6 instructions). Single-cycle can use all 4 (12
 8. Branch target adder + PC mux
 9. (Pipelined) the four pipeline registers, carrying the control signals forward
 
+## 3b. VHDL plan
+
+Same setup as the ITCE211 labs: Quartus Prime Lite 17.1, MAX 10 `10M50DAF484C7G` (DE10-Lite),
+ModelSim for simulation. Every part is its own entity in `design/`, wired together with
+components in the top level (the same style as the lab `counter.vhd`).
+
+Conventions: `std_logic` / `std_logic_vector` with `ieee.numeric_std`, VHDL-93 (safest in
+Quartus 17.1), 32-bit data, rising-edge clock, synchronous active-high reset.
+
+| File | Entity | Job |
+|---|---|---|
+| `pc_reg.vhd` | `pc_reg` | Holds the PC; loads the next PC on each clock |
+| `adder32.vhd` | `adder32` | PC + 4 and the branch target |
+| `mux2.vhd` | `mux2` | 2-to-1, 32-bit (ALUSrc, MemtoReg, PCSrc) |
+| `instr_mem.vhd` | `instr_mem` | ROM holding the test program |
+| `reg_file.vhd` | `reg_file` | 32 × 32-bit, 2 reads, 1 write, x0 = 0 |
+| `imm_gen.vhd` | `imm_gen` | Builds the I / S / B / U / J immediates |
+| `control.vhd` | `control` | Opcode → control signals |
+| `alu_control.vhd` | `alu_control` | ALUOp + funct3/funct7 → ALU operation |
+| `alu.vhd` | `alu` | add, sub, and, or, xor, slt, shifts; Zero flag |
+| `data_mem.vhd` | `data_mem` | RAM for loads and stores |
+| `if_id.vhd`, `id_ex.vhd`, `ex_mem.vhd`, `mem_wb.vhd` | pipeline registers | Carry data + control between stages |
+| `riscv_pipeline.vhd` | `riscv_pipeline` | Top level: connects everything |
+
+Testing: one testbench per part in `tests/` (`tb_alu.vhd`, `tb_reg_file.vhd`, ...) run in
+ModelSim, plus `tb_riscv_pipeline.vhd` that runs a whole program and checks the registers.
+Waveform screenshots go in the report's Results section.
+
+Register writes happen on the clock edge and reads are combinational, so an instruction
+only sees a value once the writing instruction has finished WB: dependent instructions
+need 3 `nop`s between them in the test programs (and branches need `nop`s after them).
+
 ## 4. Test programs
 
 - One small program per instruction type, then one program that uses everything
@@ -54,7 +86,7 @@ Pipelined needs only groups 1-2 (6 instructions). Single-cycle can use all 4 (12
 
 ## 5. Open questions
 
-- [ ] Which simulator does the course use? (Logisim Evolution, Digital, or Verilog in Vivado/ModelSim)
+- [x] Tools: **VHDL in Quartus Prime Lite 17.1**, simulated in **ModelSim-Intel Starter** (decided 16 Nov)
 - [ ] Group members (up to 3): names and IDs for the cover page
 - [x] Final choice: **pipelined** (decided 16 Nov: base 20/20 + up to 2 bonus)
 - [x] Bonus instructions: group 1 (`lui`, `addi`, `bne`) and group 2 (`lb`/`sb`, `slt`, `jal`)
