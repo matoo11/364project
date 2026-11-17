@@ -107,6 +107,7 @@ architecture structure of riscv_single is
             clk                 : in  std_logic;
             addr, wd            : in  std_logic_vector(63 downto 0);
             mem_read, mem_write : in  std_logic;
+            funct3              : in  std_logic_vector(2 downto 0);
             rd                  : out std_logic_vector(63 downto 0)
         );
     end component;
@@ -210,6 +211,7 @@ begin
         wd        => rd2,
         mem_read  => mem_read,
         mem_write => mem_write,
+        funct3    => instr(14 downto 12),   -- 011 ld/sd, 000 lb/sb
         rd        => mem_data
     );
 

@@ -3,7 +3,8 @@
 -- Carries the ALU result (the address for ld/sd), the value sd stores,
 -- the branch target and Zero (the branch is decided in MEM, slide 86; for bne the
 -- pipeline puts "not zero" here, so it is really "the branch condition is true"),
--- the destination register, and the M and WB control signals.
+-- the destination register, funct3 (ld/sd or lb/sb size for the data memory),
+-- and the M and WB control signals.
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -20,6 +21,7 @@ entity ex_mem is
         alu_result_in    : in std_logic_vector(63 downto 0);
         rd2_in           : in std_logic_vector(63 downto 0);   -- data for sd
         rd_in            : in std_logic_vector(4 downto 0);
+        funct3_in        : in std_logic_vector(2 downto 0);
 
         reg_write_out, mem_to_reg_out : out std_logic;
         mem_read_out, mem_write_out, branch_out : out std_logic;
@@ -28,7 +30,8 @@ entity ex_mem is
         zero_out          : out std_logic;
         alu_result_out    : out std_logic_vector(63 downto 0);
         rd2_out           : out std_logic_vector(63 downto 0);
-        rd_out            : out std_logic_vector(4 downto 0)
+        rd_out            : out std_logic_vector(4 downto 0);
+        funct3_out        : out std_logic_vector(2 downto 0)
     );
 end ex_mem;
 
@@ -48,6 +51,7 @@ begin
                 alu_result_out    <= (others => '0');
                 rd2_out           <= (others => '0');
                 rd_out            <= "00000";
+                funct3_out        <= "000";
             else
                 reg_write_out     <= reg_write_in;
                 mem_to_reg_out    <= mem_to_reg_in;
@@ -59,6 +63,7 @@ begin
                 alu_result_out    <= alu_result_in;
                 rd2_out           <= rd2_in;
                 rd_out            <= rd_in;
+                funct3_out        <= funct3_in;
             end if;
         end if;
     end process;

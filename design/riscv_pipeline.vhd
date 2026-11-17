@@ -147,13 +147,15 @@ architecture structure of riscv_pipeline is
             alu_result_in    : in std_logic_vector(63 downto 0);
             rd2_in           : in std_logic_vector(63 downto 0);
             rd_in            : in std_logic_vector(4 downto 0);
+            funct3_in        : in std_logic_vector(2 downto 0);
             reg_write_out, mem_to_reg_out : out std_logic;
             mem_read_out, mem_write_out, branch_out : out std_logic;
             branch_target_out : out std_logic_vector(63 downto 0);
             zero_out          : out std_logic;
             alu_result_out    : out std_logic_vector(63 downto 0);
             rd2_out           : out std_logic_vector(63 downto 0);
-            rd_out            : out std_logic_vector(4 downto 0)
+            rd_out            : out std_logic_vector(4 downto 0);
+            funct3_out        : out std_logic_vector(2 downto 0)
         );
     end component;
 
@@ -162,6 +164,7 @@ architecture structure of riscv_pipeline is
             clk                 : in  std_logic;
             addr, wd            : in  std_logic_vector(63 downto 0);
             mem_read, mem_write : in  std_logic;
+            funct3              : in  std_logic_vector(2 downto 0);
             rd                  : out std_logic_vector(63 downto 0)
         );
     end component;
@@ -221,6 +224,7 @@ architecture structure of riscv_pipeline is
     signal mem_alu_result    : std_logic_vector(63 downto 0);
     signal mem_rd2           : std_logic_vector(63 downto 0);
     signal mem_rd            : std_logic_vector(4 downto 0);
+    signal mem_funct3        : std_logic_vector(2 downto 0);   -- size for the data memory
     signal mem_data          : std_logic_vector(63 downto 0);   -- value loaded by ld
     signal mem_pc_src        : std_logic;                       -- 1 = take the branch
 
@@ -331,11 +335,12 @@ begin
         reg_write_in => ex_reg_write, mem_to_reg_in => ex_mem_to_reg,
         mem_read_in => ex_mem_read, mem_write_in => ex_mem_write, branch_in => ex_branch,
         branch_target_in => ex_branch_target, zero_in => ex_cond,
-        alu_result_in => ex_alu_result, rd2_in => ex_rd2, rd_in => ex_rd,
+        alu_result_in => ex_alu_result, rd2_in => ex_rd2, rd_in => ex_rd, funct3_in => ex_funct3,
         reg_write_out => mem_reg_write, mem_to_reg_out => mem_mem_to_reg,
         mem_read_out => mem_mem_read, mem_write_out => mem_mem_write, branch_out => mem_branch,
         branch_target_out => mem_branch_target, zero_out => mem_zero,
-        alu_result_out => mem_alu_result, rd2_out => mem_rd2, rd_out => mem_rd
+        alu_result_out => mem_alu_result, rd2_out => mem_rd2, rd_out => mem_rd,
+        funct3_out => mem_funct3
     );
 
     ---------------------------------------------------------------- MEM
@@ -345,6 +350,7 @@ begin
         wd        => mem_rd2,
         mem_read  => mem_mem_read,
         mem_write => mem_mem_write,
+        funct3    => mem_funct3,   -- 011 ld/sd, 000 lb/sb
         rd        => mem_data
     );
 

@@ -19,13 +19,15 @@ architecture test of tb_ex_mem is
             alu_result_in    : in std_logic_vector(63 downto 0);
             rd2_in           : in std_logic_vector(63 downto 0);
             rd_in            : in std_logic_vector(4 downto 0);
+            funct3_in        : in std_logic_vector(2 downto 0);
             reg_write_out, mem_to_reg_out : out std_logic;
             mem_read_out, mem_write_out, branch_out : out std_logic;
             branch_target_out : out std_logic_vector(63 downto 0);
             zero_out          : out std_logic;
             alu_result_out    : out std_logic_vector(63 downto 0);
             rd2_out           : out std_logic_vector(63 downto 0);
-            rd_out            : out std_logic_vector(4 downto 0)
+            rd_out            : out std_logic_vector(4 downto 0);
+            funct3_out        : out std_logic_vector(2 downto 0)
         );
     end component;
 
@@ -43,6 +45,7 @@ architecture test of tb_ex_mem is
     signal target_out, result_out, rd2_out : std_logic_vector(63 downto 0);
     signal zero_out : std_logic;
     signal rd_out   : std_logic_vector(4 downto 0);
+    signal funct3_out : std_logic_vector(2 downto 0);
 
 begin
 
@@ -51,11 +54,11 @@ begin
         reg_write_in => ctrl_in(4), mem_to_reg_in => ctrl_in(3),
         mem_read_in => ctrl_in(2), mem_write_in => ctrl_in(1), branch_in => ctrl_in(0),
         branch_target_in => target_in, zero_in => zero_in, alu_result_in => result_in,
-        rd2_in => rd2_in, rd_in => rd_in,
+        rd2_in => rd2_in, rd_in => rd_in, funct3_in => "000",
         reg_write_out => ctrl_out(4), mem_to_reg_out => ctrl_out(3),
         mem_read_out => ctrl_out(2), mem_write_out => ctrl_out(1), branch_out => ctrl_out(0),
         branch_target_out => target_out, zero_out => zero_out, alu_result_out => result_out,
-        rd2_out => rd2_out, rd_out => rd_out
+        rd2_out => rd2_out, rd_out => rd_out, funct3_out => funct3_out
     );
 
     clk <= not clk after 5 ns when not done else '0';
@@ -83,6 +86,7 @@ begin
         assert ctrl_out = "00010" report "MemWrite not passed" severity error;
         assert result_out = x"0000000000000010" report "address not passed" severity error;
         assert rd2_out = x"0000000000000055" report "store data not passed" severity error;
+        assert funct3_out = "000" report "funct3 not passed" severity error;
 
         report "tb_ex_mem finished";
         done <= true;
