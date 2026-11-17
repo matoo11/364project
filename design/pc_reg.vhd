@@ -9,8 +9,8 @@ entity pc_reg is
     port (
         clk     : in  std_logic;
         reset   : in  std_logic;
-        pc_next : in  std_logic_vector(31 downto 0);
-        pc      : out std_logic_vector(31 downto 0)
+        pc_next : in  std_logic_vector(63 downto 0);
+        pc      : out std_logic_vector(63 downto 0)
     );
 end pc_reg;
 

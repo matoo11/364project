@@ -11,13 +11,13 @@ architecture test of tb_mux2 is
 
     component mux2
         port (
-            a, b : in  std_logic_vector(31 downto 0);
+            a, b : in  std_logic_vector(63 downto 0);
             sel  : in  std_logic;
-            y    : out std_logic_vector(31 downto 0)
+            y    : out std_logic_vector(63 downto 0)
         );
     end component;
 
-    signal a, b, y : std_logic_vector(31 downto 0);
+    signal a, b, y : std_logic_vector(63 downto 0);
     signal sel     : std_logic;
 
 begin
@@ -26,21 +26,21 @@ begin
 
     process
     begin
-        a <= x"11111111";
-        b <= x"22222222";
+        a <= x"1111111111111111";
+        b <= x"2222222222222222";
 
         sel <= '0';
         wait for 10 ns;
-        assert y = x"11111111" report "sel=0 should give a" severity error;
+        assert y = x"1111111111111111" report "sel=0 should give a" severity error;
 
         sel <= '1';
         wait for 10 ns;
-        assert y = x"22222222" report "sel=1 should give b" severity error;
+        assert y = x"2222222222222222" report "sel=1 should give b" severity error;
 
         -- change a while b is selected, y must not move
-        a <= x"AAAAAAAA";
+        a <= x"AAAAAAAAAAAAAAAA";
         wait for 10 ns;
-        assert y = x"22222222" report "y changed with a while sel=1" severity error;
+        assert y = x"2222222222222222" report "y changed with a while sel=1" severity error;
 
         report "tb_mux2 finished";
         wait;

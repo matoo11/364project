@@ -17,8 +17,8 @@ put `nop`s between dependent instructions (and after branches) instead.
 
 ## 2. Instructions
 
-Base set (chapter 4): `lw`, `sw`, `add`, `sub`, `and`, `or`, `beq`.
-Plan for 32-bit (RV32I): 32 registers × 32 bits, word-addressed memories.
+Base set (chapter 4): `ld`, `sd`, `add`, `sub`, `and`, `or`, `beq`.
+64-bit (RV64I) like the chapter 4 slides: 64-bit PC, 32 registers × 64 bits, byte-addressed memories.
 
 Bonus instructions come in groups of 3: one data movement, one ALU, one branch.
 
@@ -50,15 +50,15 @@ ModelSim for simulation. Every part is its own entity in `design/`, wired togeth
 components in the top level (the same style as the lab `counter.vhd`).
 
 Conventions: `std_logic` / `std_logic_vector` with `ieee.numeric_std`, VHDL-93 (safest in
-Quartus 17.1), 32-bit data, rising-edge clock, synchronous active-high reset.
+Quartus 17.1), 64-bit data, rising-edge clock, synchronous active-high reset.
 
 | File | Entity | Job |
 |---|---|---|
 | `pc_reg.vhd` | `pc_reg` | Holds the PC; loads the next PC on each clock |
-| `adder32.vhd` | `adder32` | PC + 4 and the branch target |
-| `mux2.vhd` | `mux2` | 2-to-1, 32-bit (ALUSrc, MemtoReg, PCSrc) |
+| `adder64.vhd` | `adder64` | PC + 4 and the branch target |
+| `mux2.vhd` | `mux2` | 2-to-1, 64-bit (ALUSrc, MemtoReg, PCSrc) |
 | `instr_mem.vhd` | `instr_mem` | ROM holding the test program |
-| `reg_file.vhd` | `reg_file` | 32 × 32-bit, 2 reads, 1 write, x0 = 0 |
+| `reg_file.vhd` | `reg_file` | 32 × 64-bit, 2 reads, 1 write, x0 = 0 |
 | `imm_gen.vhd` | `imm_gen` | Builds the I / S / B / U / J immediates |
 | `control.vhd` | `control` | Opcode → control signals |
 | `alu_control.vhd` | `alu_control` | ALUOp + funct3/funct7 → ALU operation |

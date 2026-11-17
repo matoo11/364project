@@ -16,5 +16,5 @@ set_global_assignment -name EDA_OUTPUT_DATA_FORMAT VHDL -section_id eda_simulati
 set_global_assignment -name VHDL_FILE riscv_pkg.vhd
 set_global_assignment -name VHDL_FILE mux2.vhd
 set_global_assignment -name VHDL_FILE mux3.vhd
-set_global_assignment -name VHDL_FILE adder32.vhd
+set_global_assignment -name VHDL_FILE adder64.vhd
 set_global_assignment -name VHDL_FILE pc_reg.vhd

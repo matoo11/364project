@@ -1,5 +1,5 @@
 -- mux3.vhd
--- 3-to-1 multiplexer, 32 bits wide.
+-- 3-to-1 multiplexer, 64 bits wide.
 -- Used in write-back to pick what goes into the register:
 --   "00" ALU result, "01" data from memory, "10" PC+4 (the return address for jal)
 
@@ -8,11 +8,11 @@ use ieee.std_logic_1164.all;
 
 entity mux3 is
     port (
-        a   : in  std_logic_vector(31 downto 0);   -- sel = "00"
-        b   : in  std_logic_vector(31 downto 0);   -- sel = "01"
-        c   : in  std_logic_vector(31 downto 0);   -- sel = "10"
+        a   : in  std_logic_vector(63 downto 0);   -- sel = "00"
+        b   : in  std_logic_vector(63 downto 0);   -- sel = "01"
+        c   : in  std_logic_vector(63 downto 0);   -- sel = "10"
         sel : in  std_logic_vector(1 downto 0);
-        y   : out std_logic_vector(31 downto 0)
+        y   : out std_logic_vector(63 downto 0)
     );
 end mux3;
 

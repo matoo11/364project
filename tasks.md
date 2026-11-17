@@ -28,13 +28,13 @@ What the repo looks like when every task is done:
 │   ├── riscv_pipeline.qsf     # Quartus settings (chip, files, top level)
 │   ├── riscv_pkg.vhd          # shared constants: opcodes, ALU operation codes
 │   │
-│   ├── mux2.vhd               # 2-to-1 mux, 32-bit
-│   ├── mux3.vhd               # 3-to-1 mux, 32-bit
-│   ├── adder32.vhd            # 32-bit adder
+│   ├── mux2.vhd               # 2-to-1 mux, 64-bit
+│   ├── mux3.vhd               # 3-to-1 mux, 64-bit
+│   ├── adder64.vhd            # 64-bit adder
 │   ├── pc_reg.vhd             # program counter
 │   ├── instr_mem.vhd          # instruction memory (ROM)
 │   ├── data_mem.vhd           # data memory (RAM)
-│   ├── reg_file.vhd           # 32 x 32-bit register file
+│   ├── reg_file.vhd           # 32 x 64-bit register file
 │   ├── imm_gen.vhd            # immediate generator
 │   ├── alu.vhd                # ALU
 │   ├── alu_control.vhd        # ALU control
@@ -52,7 +52,7 @@ What the repo looks like when every task is done:
 │   ├── run.do                 # compiles the design + one testbench and runs it
 │   ├── tb_mux2.vhd
 │   ├── tb_mux3.vhd
-│   ├── tb_adder32.vhd
+│   ├── tb_adder64.vhd
 │   ├── tb_pc_reg.vhd
 │   ├── tb_instr_mem.vhd
 │   ├── tb_data_mem.vhd
@@ -71,7 +71,7 @@ What the repo looks like when every task is done:
 │
 ├── programs/                  # test programs (RARS assembly + machine code)
 │   ├── p1_alu.s               # add, sub, and, or
-│   ├── p2_mem.s               # lw, sw
+│   ├── p2_mem.s               # ld, sd
 │   ├── p3_branch.s            # beq
 │   ├── p1_alu_pipe.s          # the same programs with nops for the pipeline
 │   ├── p2_mem_pipe.s
@@ -90,8 +90,8 @@ How the parts connect (the pipeline, left to right):
 ```
  IF                 ID                    EX                    MEM              WB
 pc_reg ──> instr_mem ─┬─> control          alu_control            data_mem         mux3 ──> reg_file
-   ^      adder32(+4) ├─> reg_file ──┐     mux2 (ALUSrc) ──> alu     │               (write rd)
-   │                  └─> imm_gen ───┘     adder32 (branch target)  │
+   ^      adder64(+4) ├─> reg_file ──┐     mux2 (ALUSrc) ──> alu     │               (write rd)
+   │                  └─> imm_gen ───┘     adder64 (branch target)  │
    └──────── mux2 (PCSrc) <────────────────────────────────────────┘
        |IF/ID|              |ID/EX|                |EX/MEM|              |MEM/WB|
 ```
@@ -116,12 +116,12 @@ Testbenches 1.2-1.8 are written and pass the Quartus syntax check; tick them onc
 
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [x] | 1.1 | `mux2.vhd`: 2-to-1, 32-bit | `Add the 2-to-1 mux` |
+| [x] | 1.1 | `mux2.vhd`: 2-to-1, 64-bit | `Add the 2-to-1 mux` |
 | [ ] | 1.2 | `tb_mux2.vhd`: `sel=0` → `a`, `sel=1` → `b` | `Test the 2-to-1 mux` |
-| [x] | 1.3 | `mux3.vhd`: 3-to-1, 32-bit (WB: ALU / memory / PC+4) | `Add the 3-to-1 mux` |
+| [x] | 1.3 | `mux3.vhd`: 3-to-1, 64-bit (WB: ALU / memory / PC+4) | `Add the 3-to-1 mux` |
 | [ ] | 1.4 | `tb_mux3.vhd`: each select value | `Test the 3-to-1 mux` |
-| [x] | 1.5 | `adder32.vhd`: 32-bit adder | `Add the 32-bit adder` |
-| [ ] | 1.6 | `tb_adder32.vhd`: 0+4, PC+4, negative offset, wrap-around | `Test the 32-bit adder` |
+| [x] | 1.5 | `adder64.vhd`: 64-bit adder | `Add the 64-bit adder` |
+| [ ] | 1.6 | `tb_adder64.vhd`: 0+4, PC+4, negative offset, wrap-around | `Test the 64-bit adder` |
 | [x] | 1.7 | `pc_reg.vhd`: PC register, synchronous reset to 0 | `Add the PC register` |
 | [ ] | 1.8 | `tb_pc_reg.vhd`: reset, loads on rising edge, holds between edges | `Test the PC register` |
 
@@ -131,14 +131,14 @@ Testbenches 1.2-1.8 are written and pass the Quartus syntax check; tick them onc
 |---|---|---|---|
 | [ ] | 1.9 | `instr_mem.vhd`: ROM, 64 words, word address = `addr / 4` | `Add the instruction memory` |
 | [ ] | 1.10 | `tb_instr_mem.vhd`: reads words 0, 1, 2 at addresses 0, 4, 8 | `Test the instruction memory` |
-| [ ] | 1.11 | `data_mem.vhd`: RAM, 64 words, word read / write | `Add the data memory` |
+| [ ] | 1.11 | `data_mem.vhd`: RAM, 64 doublewords (8 bytes each), `ld` / `sd` | `Add the data memory` |
 | [ ] | 1.12 | `tb_data_mem.vhd`: store then load; no write when `MemWrite=0` | `Test the data memory` |
 
 ### Register file
 
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [ ] | 1.13 | `reg_file.vhd`: 32 × 32-bit, 2 read ports, 1 write port, `x0` = 0 | `Add the register file` |
+| [ ] | 1.13 | `reg_file.vhd`: 32 × 64-bit, 2 read ports, 1 write port, `x0` = 0 | `Add the register file` |
 | [ ] | 1.14 | `tb_reg_file.vhd`: write then read back; two reads at once; writes to `x0` ignored | `Test the register file` |
 
 ### Immediate generator
@@ -146,7 +146,7 @@ Testbenches 1.2-1.8 are written and pass the Quartus syntax check; tick them onc
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
 | [ ] | 1.15 | `imm_gen.vhd`: I-type and S-type | `Add the immediate generator for I and S types` |
-| [ ] | 1.16 | `tb_imm_gen.vhd`: `lw` and `sw` immediates, positive and negative | `Test I and S immediates` |
+| [ ] | 1.16 | `tb_imm_gen.vhd`: `ld` and `sd` immediates, positive and negative | `Test I and S immediates` |
 | [ ] | 1.17 | `imm_gen.vhd`: add B-type | `Add B-type immediates` |
 | [ ] | 1.18 | `tb_imm_gen.vhd`: `beq` forward and backward | `Test B-type immediates` |
 
@@ -163,7 +163,7 @@ Testbenches 1.2-1.8 are written and pass the Quartus syntax check; tick them onc
 
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [ ] | 1.23 | `control.vhd`: R-type, `lw`, `sw`, `beq` | `Add the control unit` |
+| [ ] | 1.23 | `control.vhd`: R-type, `ld`, `sd`, `beq` | `Add the control unit` |
 | [ ] | 1.24 | `tb_control.vhd`: the full signal table for those 4 opcodes | `Test the control unit` |
 
 ## Phase 2: Single-cycle processor (the backup)

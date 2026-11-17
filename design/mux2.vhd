@@ -1,5 +1,5 @@
 -- mux2.vhd
--- 2-to-1 multiplexer, 32 bits wide.
+-- 2-to-1 multiplexer, 64 bits wide.
 -- Used for ALUSrc (register or immediate) and PCSrc (PC+4 or branch target).
 
 library ieee;
@@ -7,10 +7,10 @@ use ieee.std_logic_1164.all;
 
 entity mux2 is
     port (
-        a   : in  std_logic_vector(31 downto 0);   -- chosen when sel = 0
-        b   : in  std_logic_vector(31 downto 0);   -- chosen when sel = 1
+        a   : in  std_logic_vector(63 downto 0);   -- chosen when sel = 0
+        b   : in  std_logic_vector(63 downto 0);   -- chosen when sel = 1
         sel : in  std_logic;
-        y   : out std_logic_vector(31 downto 0)
+        y   : out std_logic_vector(63 downto 0)
     );
 end mux2;
 
