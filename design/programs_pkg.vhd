@@ -11,6 +11,7 @@
 --   5  p2_mem_pipe.s
 --   6  p3_branch_pipe.s
 --   7  p_addi.s
+--   8  p_lui.s
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -149,6 +150,16 @@ package programs_pkg is
         others => NOP
     );
 
+    constant P_LUI : rom_type := (
+        0  => x"123450B7",   -- lui x1, 0x12345
+        1  => x"FFFFF137",   -- lui x2, 0xFFFFF
+        2  => x"00000013",   -- nop
+        3  => x"00000013",   -- nop
+        4  => x"67808193",   -- addi x3, x1, 0x678
+        5  => x"00208233",   -- add x4, x1, x2
+        others => NOP
+    );
+
     function program (n : integer) return rom_type;
 
 end programs_pkg;
@@ -165,6 +176,7 @@ package body programs_pkg is
             when 5      => return P2_MEM_PIPE;
             when 6      => return P3_BRANCH_PIPE;
             when 7      => return P_ADDI;
+            when 8      => return P_LUI;
             when others => return DEMO;
         end case;
     end program;

@@ -7,6 +7,7 @@
 --   cpu2  p2_mem_pipe.s     ld, sd
 --   cpu3  p3_branch_pipe.s  beq taken, not taken, loop
 --   cpu4  p_addi.s          addi (bonus)
+--   cpu5  p_lui.s           lui (bonus)
 --
 -- The trace process prints which instruction of cpu1 is in each stage every cycle
 -- (the picture of 5 instructions in the pipeline at the same time).
@@ -31,8 +32,8 @@ architecture test of tb_riscv_pipeline is
         );
     end component;
 
-    type pc_array    is array (1 to 4) of std_logic_vector(63 downto 0);
-    type instr_array is array (1 to 4) of std_logic_vector(31 downto 0);
+    type pc_array    is array (1 to 5) of std_logic_vector(63 downto 0);
+    type instr_array is array (1 to 5) of std_logic_vector(31 downto 0);
 
     signal clk   : std_logic := '0';
     signal reset : std_logic := '1';
@@ -40,8 +41,8 @@ architecture test of tb_riscv_pipeline is
 
     signal pc    : pc_array;
     signal instr : instr_array;
-    signal dbg_reg1, dbg_reg2, dbg_reg3, dbg_reg4 : std_logic_vector(4 downto 0) := "00000";
-    signal dbg_val1, dbg_val2, dbg_val3, dbg_val4 : std_logic_vector(63 downto 0);
+    signal dbg_reg1, dbg_reg2, dbg_reg3, dbg_reg4, dbg_reg5 : std_logic_vector(4 downto 0) := "00000";
+    signal dbg_val1, dbg_val2, dbg_val3, dbg_val4, dbg_val5 : std_logic_vector(63 downto 0);
 
 begin
 
@@ -60,6 +61,10 @@ begin
     cpu4: riscv_pipeline generic map (PROG => 7)
         port map (clk => clk, reset => reset, pc_out => pc(4), instr_out => instr(4),
                   dbg_reg => dbg_reg4, dbg_val => dbg_val4);
+
+    cpu5: riscv_pipeline generic map (PROG => 8)
+        port map (clk => clk, reset => reset, pc_out => pc(5), instr_out => instr(5),
+                  dbg_reg => dbg_reg5, dbg_val => dbg_val5);
 
     clk <= not clk after 5 ns when not done else '0';
 
@@ -152,6 +157,12 @@ begin
         check(dbg_reg4, dbg_val4, "00100", x"0000000000000007", "p_addi: x4 = x1 + x2");
         check(dbg_reg4, dbg_val4, "00101", x"0000000000000809", "p_addi: x5 = x1 + 2047");
         check(dbg_reg4, dbg_val4, "00000", x"0000000000000000", "p_addi: x0 stays 0");
+
+        -- p_lui.s
+        check(dbg_reg5, dbg_val5, "00001", x"0000000012345000", "p_lui: x1 = 0x12345000");
+        check(dbg_reg5, dbg_val5, "00010", x"FFFFFFFFFFFFF000", "p_lui: x2 = 0xFFFFFFFFFFFFF000");
+        check(dbg_reg5, dbg_val5, "00011", x"0000000012345678", "p_lui: x3 = 0x12345678");
+        check(dbg_reg5, dbg_val5, "00100", x"0000000012344000", "p_lui: x4 = x1 + x2");
 
         report "tb_riscv_pipeline finished";
         done <= true;
