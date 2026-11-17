@@ -1,103 +1,86 @@
-# Tasks
+# Tasks: building the processor
 
-Due **8 December 2026**. Tick a box when the task is done **and** tested.
-Owner: write a name in the brackets once the team is set.
+Only the coding part: the VHDL design and its tests. The README, research, report and
+slides come after the processor works.
 
-## Phase 0: Setup (16-17 Nov)
+Rules for every task:
+- VHDL-93, `ieee.std_logic_1164` + `ieee.numeric_std`, one entity per file in `design/`.
+- Every part has a testbench in `tests/` that checks its outputs with `assert`s, so a
+  wrong value shows as an error in ModelSim instead of needing to read the waveform.
+- Tick a box only when the testbench passes. Commit after each ticked task.
 
-- [x] 0.1 Create the repo, folders and plan (`README.md`, `brainstorm.md`)
-- [x] 0.2 Choose the design (pipelined) and tools (VHDL, Quartus 17.1)
-- [ ] 0.3 Fill in team names and IDs in `README.md` []
-- [ ] 0.4 Install ModelSim-Intel Starter 17.1 []
-- [ ] 0.5 Install RARS (assembler) []
-- [ ] 0.6 Create the Quartus project `design/riscv_pipeline.qpf` (MAX 10 `10M50DAF484C7G`, VHDL-93) []
-- [ ] 0.7 Write a small ModelSim script (`tests/run.do`) that compiles and runs a testbench []
+## Phase 0: Setup
 
-## Phase 1: Components (17-22 Nov)
+- [ ] 0.1 Install ModelSim-Intel Starter 17.1
+- [ ] 0.2 Install RARS (to assemble test programs and get the expected results)
+- [ ] 0.3 Quartus project `design/riscv_pipeline.qpf`: MAX 10 `10M50DAF484C7G`, VHDL-93
+- [ ] 0.4 `tests/run.do`: ModelSim script that compiles `design/*.vhd` plus one testbench and runs it
+- [ ] 0.5 `design/riscv_pkg.vhd`: shared constants (opcodes, ALU operation codes) so every file uses the same values
 
-Each part: write the VHDL in `design/`, write its testbench in `tests/`, run it, save a
-waveform screenshot in `tests/screenshots/`.
+## Phase 1: Components
 
-- [ ] 1.1 `mux2`: 2-to-1, 32-bit []
-- [ ] 1.2 `adder32`: 32-bit adder []
-- [ ] 1.3 `pc_reg`: PC register with reset []
-- [ ] 1.4 `instr_mem`: ROM, word-addressed, loaded with a program []
-- [ ] 1.5 `reg_file`: 32 × 32-bit, 2 reads, 1 write, `x0` = 0 []
-- [ ] 1.6 `imm_gen`: I, S, B, U, J immediates (sign-extended) []
-- [ ] 1.7 `alu`: add, sub, and, or, slt (+ Zero flag) []
-- [ ] 1.8 `alu_control`: ALUOp + funct3/funct7 → ALU operation []
-- [ ] 1.9 `control`: opcode → RegWrite, ALUSrc, MemRead, MemWrite, MemtoReg, Branch, ALUOp []
-- [ ] 1.10 `data_mem`: RAM, word read/write []
+| # | File | Inputs → outputs | The testbench checks |
+|---|---|---|---|
+| 1.1 | `mux2.vhd` | `a, b, sel` → `y` (32-bit) | `sel=0` gives `a`, `sel=1` gives `b` |
+| 1.2 | `mux3.vhd` | `a, b, c, sel(1:0)` → `y` | each select value (needed for WB: ALU / memory / PC+4 for `jal`) |
+| 1.3 | `adder32.vhd` | `a, b` → `sum` | 0+4, PC+4, negative offset, overflow wraps |
+| 1.4 | `pc_reg.vhd` | `clk, reset, pc_next` → `pc` | reset gives 0; loads `pc_next` on the rising edge |
+| 1.5 | `instr_mem.vhd` | `addr` → `instr` | reads the program word by word (address / 4) |
+| 1.6 | `reg_file.vhd` | `clk, we, rs1, rs2, rd, wd` → `rd1, rd2` | write then read back; two reads at once; writes to `x0` ignored |
+| 1.7 | `imm_gen.vhd` | `instr` → `imm` | one real instruction of each format I, S, B, U, J, positive and negative |
+| 1.8 | `alu.vhd` | `a, b, op` → `result, zero` | add, sub, and, or, slt (signed, both ways); `zero` = 1 only when result = 0 |
+| 1.9 | `alu_control.vhd` | `alu_op, funct3, funct7b5` → `op` | `add`/`sub`/`and`/`or`/`slt`, loads/stores use add, branches use sub |
+| 1.10 | `control.vhd` | `opcode` → `RegWrite, ALUSrc, MemRead, MemWrite, MemtoReg, Branch, ALUOp` | the full signal table for R, `lw`, `sw`, `beq` |
+| 1.11 | `data_mem.vhd` | `clk, addr, wd, MemRead, MemWrite` → `rd` | store then load; nothing written when `MemWrite=0` |
 
-## Phase 2: Single-cycle processor (23-26 Nov)
+## Phase 2: Single-cycle processor (the backup)
 
-- [ ] 2.1 Top level `riscv_single.vhd`: connect all parts []
-- [ ] 2.2 Test program 1: `add`, `sub`, `and`, `or` []
-- [ ] 2.3 Test program 2: `lw`, `sw` []
-- [ ] 2.4 Test program 3: `beq` (taken and not taken) []
-- [ ] 2.5 Compare final registers and memory with RARS []
-- [ ] 2.6 Tag the working version in git (`single-cycle-working`) as a backup []
+- [ ] 2.1 `riscv_single.vhd`: connect all Phase 1 parts like the chapter 4 datapath
+- [ ] 2.2 `programs/p1_alu.s`: `add`, `sub`, `and`, `or`
+- [ ] 2.3 `programs/p2_mem.s`: `sw` then `lw` back
+- [ ] 2.4 `programs/p3_branch.s`: `beq` taken and not taken
+- [ ] 2.5 Assemble each in RARS; put the machine code in `instr_mem`
+- [ ] 2.6 `tests/tb_riscv_single.vhd`: run each program and assert the final registers / memory match RARS
+- [ ] 2.7 Git tag `single-cycle-working`
 
-## Phase 3: Pipeline (27 Nov-1 Dec)
+## Phase 3: Pipeline
 
-- [ ] 3.1 `if_id` pipeline register []
-- [ ] 3.2 `id_ex` pipeline register (data + EX/MEM/WB control) []
-- [ ] 3.3 `ex_mem` pipeline register (data + MEM/WB control) []
-- [ ] 3.4 `mem_wb` pipeline register (data + WB control) []
-- [ ] 3.5 Top level `riscv_pipeline.vhd`: put the registers between the stages []
-- [ ] 3.6 Carry the destination register number (`rd`) down to WB []
-- [ ] 3.7 Rerun test programs 1-3 with `nop`s added []
-- [ ] 3.8 Screenshot showing 5 instructions in 5 stages at once []
+| # | File | Carries |
+|---|---|---|
+| 3.1 | `if_id.vhd` | PC, instruction |
+| 3.2 | `id_ex.vhd` | PC, `rd1`, `rd2`, immediate, `rd`, funct3, funct7 bit, EX + MEM + WB control |
+| 3.3 | `ex_mem.vhd` | branch target, Zero, ALU result, `rd2` (store data), `rd`, MEM + WB control |
+| 3.4 | `mem_wb.vhd` | memory data, ALU result, `rd`, WB control |
 
-## Phase 4: Bonus instructions (1-3 Dec)
+- [ ] 3.1-3.4 each register: testbench checks it holds its inputs until the next clock edge and clears on reset
+- [ ] 3.5 `riscv_pipeline.vhd`: the single-cycle datapath split into 5 stages with the 4 registers between them
+- [ ] 3.6 The register write uses `rd` and `RegWrite` from MEM/WB, not from the current instruction
+- [ ] 3.7 Programs 1-3 rewritten with `nop`s (3 between dependent instructions, after each branch)
+- [ ] 3.8 `tests/tb_riscv_pipeline.vhd`: same checks as 2.6, all programs pass
+- [ ] 3.9 Testbench prints which instruction is in each stage every cycle (for the 5-instructions-at-once screenshot)
+- [ ] 3.10 Git tag `pipeline-working`
 
-Group 1 (+1 mark):
-- [ ] 4.1 `lui` (U-type) []
-- [ ] 4.2 `addi` (I-type ALU) []
-- [ ] 4.3 `bne` []
+## Phase 4: Bonus instructions
 
-Group 2 (+1 mark):
-- [ ] 4.4 `lb` / `sb` (byte load/store) []
-- [ ] 4.5 `slt` []
-- [ ] 4.6 `jal` (jump, saves PC + 4 in `rd`) []
+Each one: update `control`, `alu_control` / `alu` / `imm_gen` / `data_mem` as needed,
+extend their testbenches, add a test program, rerun **all** earlier tests.
 
-- [ ] 4.7 Final program using every instruction (e.g. sum an array) []
-- [ ] 4.8 Fill the instructions and test results tables in `README.md` []
+Group 1:
+- [ ] 4.1 `addi`: I-type ALU, ALUSrc = immediate
+- [ ] 4.2 `lui`: U-type, writes `imm` (upper 20 bits) to `rd`
+- [ ] 4.3 `bne`: branch when Zero = 0
 
-## Phase 5: Research, Part 2 (from 23 Nov, done by 4 Dec)
+Group 2:
+- [ ] 4.4 `slt`: ALU sets 1 if `a < b` (signed)
+- [ ] 4.5 `lb` / `sb`: byte load (sign-extended) and byte store, using funct3 in `data_mem`
+- [ ] 4.6 `jal`: jump to PC + imm, write PC + 4 to `rd` (uses `mux3` in WB)
 
-- [ ] 5.1 Choose about 10 variants across all categories (see `brainstorm.md`) []
-- [ ] 5.2 Comparison table: pipeline, ISA extensions, area, power, clock, execution model, domain, OS, openness []
-- [ ] 5.3 A reference for every number []
-- [ ] 5.4 Question 1: pipeline depth vs CPI, clock frequency and hazards []
-- [ ] 5.5 Question 2: in-order vs out-of-order []
-- [ ] 5.6 Question 3: no cache → L1 → L1 + L2 []
-- [ ] 5.7 Question 4: best variants for IoT, real-time, HPC, ML []
-- [ ] 5.8 Design trade-offs discussion []
+- [ ] 4.7 `programs/p_final.s`: one program using every instruction (e.g. sum an array, store the result)
+- [ ] 4.8 Every testbench passes; git tag `final`
 
-## Phase 6: Report (3-6 Dec)
+## Phase 5: Check before writing the report
 
-- [ ] 6.1 Cover page (title, names, IDs, date) []
-- [ ] 6.2 Table of contents []
-- [ ] 6.3 Objectives []
-- [ ] 6.4 Introduction to the processor []
-- [ ] 6.5 Specs and design decisions []
-- [ ] 6.6 Implementation (datapath diagram, each component) []
-- [ ] 6.7 Results: component waveforms + program runs []
-- [ ] 6.8 Part 2 research []
-- [ ] 6.9 Conclusion []
-- [ ] 6.10 Proofread and export PDF []
-
-## Phase 7: Presentation (5-7 Dec)
-
-- [ ] 7.1 Slides with figures and tables (not text only) []
-- [ ] 7.2 Split the slides so every member presents []
-- [ ] 7.3 Live demo or recorded ModelSim run []
-- [ ] 7.4 Prepare Q/A answers (why `nop`s, what each control signal does, how a branch works) []
-- [ ] 7.5 Rehearse []
-
-## Phase 8: Submit (8 Dec)
-
-- [ ] 8.1 Final check against the brief and rubric []
-- [ ] 8.2 Zip the design, tests, programs, report and slides []
-- [ ] 8.3 Submit on Blackboard []
+- [ ] 5.1 Quartus Analysis & Synthesis: no errors, no latches inferred
+- [ ] 5.2 RTL Viewer screenshot of the top level and each part (for the report)
+- [ ] 5.3 Waveform screenshot of every component testbench in `tests/screenshots/`
+- [ ] 5.4 Clean up: comments at the top of each file saying what it does and its ports
