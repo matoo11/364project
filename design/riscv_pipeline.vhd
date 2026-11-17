@@ -108,6 +108,52 @@ architecture structure of riscv_pipeline is
         );
     end component;
 
+    component alu_control
+        port (
+            alu_op   : in  std_logic_vector(1 downto 0);
+            funct3   : in  std_logic_vector(2 downto 0);
+            funct7b5 : in  std_logic;
+            op       : out std_logic_vector(3 downto 0)
+        );
+    end component;
+
+    component alu
+        port (
+            a, b   : in  std_logic_vector(63 downto 0);
+            op     : in  std_logic_vector(3 downto 0);
+            result : out std_logic_vector(63 downto 0);
+            zero   : out std_logic
+        );
+    end component;
+
+    component mux2
+        port (
+            a, b : in  std_logic_vector(63 downto 0);
+            sel  : in  std_logic;
+            y    : out std_logic_vector(63 downto 0)
+        );
+    end component;
+
+    component ex_mem
+        port (
+            clk, reset : in std_logic;
+            reg_write_in, mem_to_reg_in : in std_logic;
+            mem_read_in, mem_write_in, branch_in : in std_logic;
+            branch_target_in : in std_logic_vector(63 downto 0);
+            zero_in          : in std_logic;
+            alu_result_in    : in std_logic_vector(63 downto 0);
+            rd2_in           : in std_logic_vector(63 downto 0);
+            rd_in            : in std_logic_vector(4 downto 0);
+            reg_write_out, mem_to_reg_out : out std_logic;
+            mem_read_out, mem_write_out, branch_out : out std_logic;
+            branch_target_out : out std_logic_vector(63 downto 0);
+            zero_out          : out std_logic;
+            alu_result_out    : out std_logic_vector(63 downto 0);
+            rd2_out           : out std_logic_vector(63 downto 0);
+            rd_out            : out std_logic_vector(4 downto 0)
+        );
+    end component;
+
     constant FOUR : std_logic_vector(63 downto 0) := x"0000000000000004";
 
     -- IF
@@ -131,6 +177,21 @@ architecture structure of riscv_pipeline is
     signal ex_funct3   : std_logic_vector(2 downto 0);
     signal ex_funct7b5 : std_logic;
     signal ex_rd       : std_logic_vector(4 downto 0);
+    signal ex_alu_ctrl      : std_logic_vector(3 downto 0);
+    signal ex_alu_b         : std_logic_vector(63 downto 0);
+    signal ex_alu_result    : std_logic_vector(63 downto 0);
+    signal ex_zero          : std_logic;
+    signal ex_imm_shifted   : std_logic_vector(63 downto 0);
+    signal ex_branch_target : std_logic_vector(63 downto 0);
+
+    -- MEM (outputs of EX/MEM)
+    signal mem_reg_write, mem_mem_to_reg          : std_logic;
+    signal mem_mem_read, mem_mem_write, mem_branch : std_logic;
+    signal mem_branch_target : std_logic_vector(63 downto 0);
+    signal mem_zero          : std_logic;
+    signal mem_alu_result    : std_logic_vector(63 downto 0);
+    signal mem_rd2           : std_logic_vector(63 downto 0);
+    signal mem_rd            : std_logic_vector(4 downto 0);
 
     -- WB (what gets written back into the register file)
     signal wb_reg_write : std_logic;
@@ -206,6 +267,35 @@ begin
         alu_src_out => ex_alu_src, alu_op_out => ex_alu_op,
         pc_out => ex_pc, rd1_out => ex_rd1, rd2_out => ex_rd2, imm_out => ex_imm,
         funct3_out => ex_funct3, funct7b5_out => ex_funct7b5, rd_out => ex_rd
+    );
+
+    ---------------------------------------------------------------- EX
+    aluctl: alu_control port map (
+        alu_op => ex_alu_op, funct3 => ex_funct3, funct7b5 => ex_funct7b5, op => ex_alu_ctrl
+    );
+
+    -- second ALU input: rs2 (R-type, beq) or the immediate (ld, sd)
+    alusrc_mux: mux2 port map (a => ex_rd2, b => ex_imm, sel => ex_alu_src, y => ex_alu_b);
+
+    alu_unit: alu port map (
+        a => ex_rd1, b => ex_alu_b, op => ex_alu_ctrl, result => ex_alu_result, zero => ex_zero
+    );
+
+    -- branch target = PC of the branch + (imm shifted left 1)
+    ex_imm_shifted <= ex_imm(62 downto 0) & '0';
+    branch_add: adder64 port map (a => ex_pc, b => ex_imm_shifted, sum => ex_branch_target);
+
+    ---------------------------------------------------------------- EX/MEM
+    exmem: ex_mem port map (
+        clk => clk, reset => reset,
+        reg_write_in => ex_reg_write, mem_to_reg_in => ex_mem_to_reg,
+        mem_read_in => ex_mem_read, mem_write_in => ex_mem_write, branch_in => ex_branch,
+        branch_target_in => ex_branch_target, zero_in => ex_zero,
+        alu_result_in => ex_alu_result, rd2_in => ex_rd2, rd_in => ex_rd,
+        reg_write_out => mem_reg_write, mem_to_reg_out => mem_mem_to_reg,
+        mem_read_out => mem_mem_read, mem_write_out => mem_mem_write, branch_out => mem_branch,
+        branch_target_out => mem_branch_target, zero_out => mem_zero,
+        alu_result_out => mem_alu_result, rd2_out => mem_rd2, rd_out => mem_rd
     );
 
 end structure;
