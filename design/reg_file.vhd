@@ -5,6 +5,9 @@
 -- Like the textbook, a register is written in the first half of the clock cycle
 -- and read in the second half: the write happens on the FALLING edge, so an
 -- instruction in ID can already read a value that WB writes in the same cycle.
+--
+-- dbg_sel / dbg_val is a third read port that is only used to look at the
+-- registers from the testbench (or on the board). The processor never uses it.
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -19,7 +22,9 @@ entity reg_file is
         rd        : in  std_logic_vector(4 downto 0);
         wd        : in  std_logic_vector(63 downto 0);   -- data to write into rd
         rd1       : out std_logic_vector(63 downto 0);   -- value of rs1
-        rd2       : out std_logic_vector(63 downto 0)    -- value of rs2
+        rd2       : out std_logic_vector(63 downto 0);   -- value of rs2
+        dbg_sel   : in  std_logic_vector(4 downto 0);
+        dbg_val   : out std_logic_vector(63 downto 0)
     );
 end reg_file;
 
@@ -42,5 +47,7 @@ begin
 
     rd1 <= regs(to_integer(unsigned(rs1)));
     rd2 <= regs(to_integer(unsigned(rs2)));
+
+    dbg_val <= regs(to_integer(unsigned(dbg_sel)));
 
 end behavior;

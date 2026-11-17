@@ -16,7 +16,10 @@ entity riscv_single is
         reset : in  std_logic;
         -- outputs to watch in the simulation
         pc_out    : out std_logic_vector(63 downto 0);
-        instr_out : out std_logic_vector(31 downto 0)
+        instr_out : out std_logic_vector(31 downto 0);
+        -- read any register: put its number on dbg_reg, the value comes out on dbg_val
+        dbg_reg   : in  std_logic_vector(4 downto 0);
+        dbg_val   : out std_logic_vector(63 downto 0)
     );
 end riscv_single;
 
@@ -59,7 +62,9 @@ architecture structure of riscv_single is
             clk, reg_write : in  std_logic;
             rs1, rs2, rd   : in  std_logic_vector(4 downto 0);
             wd             : in  std_logic_vector(63 downto 0);
-            rd1, rd2       : out std_logic_vector(63 downto 0)
+            rd1, rd2       : out std_logic_vector(63 downto 0);
+            dbg_sel        : in  std_logic_vector(4 downto 0);
+            dbg_val        : out std_logic_vector(63 downto 0)
         );
     end component;
 
@@ -162,7 +167,9 @@ begin
         rd        => instr(11 downto 7),
         wd        => write_data,
         rd1       => rd1,
-        rd2       => rd2
+        rd2       => rd2,
+        dbg_sel   => dbg_reg,
+        dbg_val   => dbg_val
     );
 
     immgen: imm_gen port map (instr => instr, imm => imm);

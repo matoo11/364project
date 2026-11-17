@@ -15,7 +15,9 @@ architecture test of tb_reg_file is
             clk, reg_write : in  std_logic;
             rs1, rs2, rd   : in  std_logic_vector(4 downto 0);
             wd             : in  std_logic_vector(63 downto 0);
-            rd1, rd2       : out std_logic_vector(63 downto 0)
+            rd1, rd2       : out std_logic_vector(63 downto 0);
+            dbg_sel        : in  std_logic_vector(4 downto 0);
+            dbg_val        : out std_logic_vector(63 downto 0)
         );
     end component;
 
@@ -24,12 +26,15 @@ architecture test of tb_reg_file is
     signal rs1, rs2, rd : std_logic_vector(4 downto 0) := "00000";
     signal wd          : std_logic_vector(63 downto 0) := (others => '0');
     signal rd1, rd2    : std_logic_vector(63 downto 0);
+    signal dbg_sel     : std_logic_vector(4 downto 0) := "00000";
+    signal dbg_val     : std_logic_vector(63 downto 0);
     signal done        : boolean := false;
 
 begin
 
     uut: reg_file port map (clk => clk, reg_write => reg_write, rs1 => rs1, rs2 => rs2,
-                            rd => rd, wd => wd, rd1 => rd1, rd2 => rd2);
+                            rd => rd, wd => wd, rd1 => rd1, rd2 => rd2,
+                            dbg_sel => dbg_sel, dbg_val => dbg_val);
 
     clk <= not clk after 5 ns when not done else '0';
 
@@ -61,6 +66,11 @@ begin
         wait for 2 ns;
         assert rd1 = x"00000000000000AA" report "x10 read wrong on port 1" severity error;
         assert rd2 = x"0000000000000055" report "x5 read wrong on port 2" severity error;
+
+        -- the debug port sees the same registers
+        dbg_sel <= "01010";
+        wait for 2 ns;
+        assert dbg_val = x"00000000000000AA" report "x10 read wrong on the debug port" severity error;
 
         -- try to write x0
         reg_write <= '1';
