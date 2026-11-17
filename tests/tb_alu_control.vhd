@@ -56,6 +56,11 @@ begin
         wait for 10 ns;
         assert op = "0001" report "or wrong" severity error;
 
+        -- addi with a negative immediate: bit 30 is 1 but it must still add
+        alu_op <= "11";  funct3 <= "000";  funct7b5 <= '1';
+        wait for 10 ns;
+        assert op = "0010" report "addi should add even when bit 30 is 1" severity error;
+
         report "tb_alu_control finished";
         wait;
     end process;

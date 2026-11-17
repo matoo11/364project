@@ -4,6 +4,8 @@
 --   ALUOp 01 (beq)     -> subtract  (equal when the result is 0)
 --   ALUOp 10 (R-type)  -> depends on funct7 bit 30 and funct3:
 --       add 0/000   sub 1/000   and 0/111   or 0/110
+--   ALUOp 11 (addi)    -> add. Bit 30 is part of the immediate here, not funct7,
+--                         so it must not turn the add into a subtract.
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -40,7 +42,7 @@ begin
                 else
                     op <= ALU_ADD;   -- not supported yet
                 end if;
-            when others =>
+            when others =>   -- "11": addi
                 op <= ALU_ADD;
         end case;
     end process;
