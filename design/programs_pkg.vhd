@@ -15,6 +15,7 @@
 --   9  p_bne.s
 --   10 p_slt.s
 --   11 p_lb_sb.s
+--   12 p_jal.s
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -217,6 +218,27 @@ package programs_pkg is
         others => NOP
     );
 
+    constant P_JAL : rom_type := (
+        0  => x"00100293",   -- addi x5, x0, 1
+        1  => x"014000EF",   -- jal x1, target
+        2  => x"00000013",   -- nop
+        3  => x"00000013",   -- nop
+        4  => x"00000013",   -- nop
+        5  => x"06300313",   -- addi x6, x0, 99
+        6  => x"00700393",   -- addi x7, x0, 7
+        7  => x"0140006F",   -- jal x0, end
+        8  => x"00000013",   -- nop
+        9  => x"00000013",   -- nop
+        10 => x"00000013",   -- nop
+        11 => x"06300413",   -- addi x8, x0, 99
+        12 => x"005084B3",   -- add x9, x1, x5
+        13 => x"00000063",   -- beq x0, x0, done
+        14 => x"00000013",   -- nop
+        15 => x"00000013",   -- nop
+        16 => x"00000013",   -- nop
+        others => NOP
+    );
+
     function program (n : integer) return rom_type;
 
 end programs_pkg;
@@ -237,6 +259,7 @@ package body programs_pkg is
             when 9      => return P_BNE;
             when 10     => return P_SLT;
             when 11     => return P_LB_SB;
+            when 12     => return P_JAL;
             when others => return DEMO;
         end case;
     end program;
