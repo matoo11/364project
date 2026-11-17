@@ -65,6 +65,19 @@ begin
         wait for 10 ns;
         assert imm = x"FFFFFFFFFFFFF000" report "lui 0xFFFFF wrong (sign extension)" severity error;
 
+        -- J-type: offset / 2, like branches
+        instr <= x"008000EF";   -- jal x1, +8
+        wait for 10 ns;
+        assert imm = x"0000000000000004" report "jal +8 should give 4" severity error;
+
+        instr <= x"FF1FF06F";   -- jal x0, -16
+        wait for 10 ns;
+        assert imm = x"FFFFFFFFFFFFFFF8" report "jal -16 should give -8" severity error;
+
+        instr <= x"001000EF";   -- jal x1, +2048 (uses the bit in instr(20))
+        wait for 10 ns;
+        assert imm = x"0000000000000400" report "jal +2048 should give 1024" severity error;
+
         -- R-type has no immediate
         instr <= x"002081B3";   -- add x3, x1, x2
         wait for 10 ns;

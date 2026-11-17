@@ -5,9 +5,10 @@
 --   S-type (sd)        imm[11:0] = instr[31:25] & instr[11:7]
 --   B-type (beq)       imm[12:1] = instr[31] & instr[7] & instr[30:25] & instr[11:8]
 --   U-type (lui)       imm[31:12] = instr[31:12], the low 12 bits are 0
+--   J-type (jal)       imm[20:1] = instr[31] & instr[19:12] & instr[20] & instr[30:21]
 --
--- For branches the output is the offset divided by 2 (bit 0 is always 0 so it is not
--- stored in the instruction). Like slide 17, the datapath shifts it left 1 place
+-- For branches and jal the output is the offset divided by 2 (bit 0 is always 0 so it
+-- is not stored in the instruction). Like slide 17, the datapath shifts it left 1 place
 -- before adding it to the PC.
 
 library ieee;
@@ -38,6 +39,8 @@ begin
                 imm <= sign & instr(31 downto 25) & instr(11 downto 7);
             when OP_BRANCH =>
                 imm <= sign & instr(31) & instr(7) & instr(30 downto 25) & instr(11 downto 8);
+            when OP_JAL =>
+                imm <= sign(43 downto 0) & instr(31) & instr(19 downto 12) & instr(20) & instr(30 downto 21);
             when OP_LUI =>
                 imm <= sign(31 downto 0) & instr(31 downto 12) & x"000";
             when others =>
