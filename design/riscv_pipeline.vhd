@@ -59,6 +59,55 @@ architecture structure of riscv_pipeline is
         );
     end component;
 
+    component control
+        port (
+            opcode                         : in  std_logic_vector(6 downto 0);
+            alu_src, mem_to_reg, reg_write : out std_logic;
+            mem_read, mem_write, branch    : out std_logic;
+            alu_op                         : out std_logic_vector(1 downto 0)
+        );
+    end component;
+
+    component reg_file
+        port (
+            clk, reg_write : in  std_logic;
+            rs1, rs2, rd   : in  std_logic_vector(4 downto 0);
+            wd             : in  std_logic_vector(63 downto 0);
+            rd1, rd2       : out std_logic_vector(63 downto 0);
+            dbg_sel        : in  std_logic_vector(4 downto 0);
+            dbg_val        : out std_logic_vector(63 downto 0)
+        );
+    end component;
+
+    component imm_gen
+        port (
+            instr : in  std_logic_vector(31 downto 0);
+            imm   : out std_logic_vector(63 downto 0)
+        );
+    end component;
+
+    component id_ex
+        port (
+            clk, reset : in std_logic;
+            reg_write_in, mem_to_reg_in : in std_logic;
+            mem_read_in, mem_write_in, branch_in : in std_logic;
+            alu_src_in : in std_logic;
+            alu_op_in  : in std_logic_vector(1 downto 0);
+            pc_in, rd1_in, rd2_in, imm_in : in std_logic_vector(63 downto 0);
+            funct3_in   : in std_logic_vector(2 downto 0);
+            funct7b5_in : in std_logic;
+            rd_in       : in std_logic_vector(4 downto 0);
+            reg_write_out, mem_to_reg_out : out std_logic;
+            mem_read_out, mem_write_out, branch_out : out std_logic;
+            alu_src_out : out std_logic;
+            alu_op_out  : out std_logic_vector(1 downto 0);
+            pc_out, rd1_out, rd2_out, imm_out : out std_logic_vector(63 downto 0);
+            funct3_out   : out std_logic_vector(2 downto 0);
+            funct7b5_out : out std_logic;
+            rd_out       : out std_logic_vector(4 downto 0)
+        );
+    end component;
+
     constant FOUR : std_logic_vector(63 downto 0) := x"0000000000000004";
 
     -- IF
@@ -68,6 +117,25 @@ architecture structure of riscv_pipeline is
     -- ID (outputs of IF/ID)
     signal id_pc    : std_logic_vector(63 downto 0);
     signal id_instr : std_logic_vector(31 downto 0);
+    signal id_alu_src, id_mem_to_reg, id_reg_write : std_logic;
+    signal id_mem_read, id_mem_write, id_branch    : std_logic;
+    signal id_alu_op   : std_logic_vector(1 downto 0);
+    signal id_rd1, id_rd2, id_imm : std_logic_vector(63 downto 0);
+
+    -- EX (outputs of ID/EX)
+    signal ex_reg_write, ex_mem_to_reg            : std_logic;
+    signal ex_mem_read, ex_mem_write, ex_branch   : std_logic;
+    signal ex_alu_src : std_logic;
+    signal ex_alu_op  : std_logic_vector(1 downto 0);
+    signal ex_pc, ex_rd1, ex_rd2, ex_imm : std_logic_vector(63 downto 0);
+    signal ex_funct3   : std_logic_vector(2 downto 0);
+    signal ex_funct7b5 : std_logic;
+    signal ex_rd       : std_logic_vector(4 downto 0);
+
+    -- WB (what gets written back into the register file)
+    signal wb_reg_write : std_logic;
+    signal wb_rd        : std_logic_vector(4 downto 0);
+    signal wb_data      : std_logic_vector(63 downto 0);
 
 begin
 
@@ -91,6 +159,53 @@ begin
         pc_out => id_pc, instr_out => id_instr
     );
 
-    dbg_val <= (others => '0');   -- the register file is added in the ID stage
+    ---------------------------------------------------------------- ID
+    ctrl: control port map (
+        opcode     => id_instr(6 downto 0),
+        alu_src    => id_alu_src,
+        mem_to_reg => id_mem_to_reg,
+        reg_write  => id_reg_write,
+        mem_read   => id_mem_read,
+        mem_write  => id_mem_write,
+        branch     => id_branch,
+        alu_op     => id_alu_op
+    );
+
+    -- reads rs1 and rs2 for the instruction in ID; the write port is used by WB
+    regs: reg_file port map (
+        clk       => clk,
+        reg_write => wb_reg_write,
+        rs1       => id_instr(19 downto 15),
+        rs2       => id_instr(24 downto 20),
+        rd        => wb_rd,
+        wd        => wb_data,
+        rd1       => id_rd1,
+        rd2       => id_rd2,
+        dbg_sel   => dbg_reg,
+        dbg_val   => dbg_val
+    );
+
+    immgen: imm_gen port map (instr => id_instr, imm => id_imm);
+
+    -- write-back is not connected yet
+    wb_reg_write <= '0';
+    wb_rd        <= "00000";
+    wb_data      <= (others => '0');
+
+    ---------------------------------------------------------------- ID/EX
+    idex: id_ex port map (
+        clk => clk, reset => reset,
+        reg_write_in => id_reg_write, mem_to_reg_in => id_mem_to_reg,
+        mem_read_in => id_mem_read, mem_write_in => id_mem_write, branch_in => id_branch,
+        alu_src_in => id_alu_src, alu_op_in => id_alu_op,
+        pc_in => id_pc, rd1_in => id_rd1, rd2_in => id_rd2, imm_in => id_imm,
+        funct3_in => id_instr(14 downto 12), funct7b5_in => id_instr(30),
+        rd_in => id_instr(11 downto 7),
+        reg_write_out => ex_reg_write, mem_to_reg_out => ex_mem_to_reg,
+        mem_read_out => ex_mem_read, mem_write_out => ex_mem_write, branch_out => ex_branch,
+        alu_src_out => ex_alu_src, alu_op_out => ex_alu_op,
+        pc_out => ex_pc, rd1_out => ex_rd1, rd2_out => ex_rd2, imm_out => ex_imm,
+        funct3_out => ex_funct3, funct7b5_out => ex_funct7b5, rd_out => ex_rd
+    );
 
 end structure;
