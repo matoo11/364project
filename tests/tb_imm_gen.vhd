@@ -56,6 +56,15 @@ begin
         wait for 10 ns;
         assert imm = x"FFFFFFFFFFFFFFFC" report "beq -8 should give -4" severity error;
 
+        -- U-type: the 20 bits go to the top of a 32-bit value, then sign-extended
+        instr <= x"123450B7";   -- lui x1, 0x12345
+        wait for 10 ns;
+        assert imm = x"0000000012345000" report "lui 0x12345 wrong" severity error;
+
+        instr <= x"FFFFF0B7";   -- lui x1, 0xFFFFF (negative)
+        wait for 10 ns;
+        assert imm = x"FFFFFFFFFFFFF000" report "lui 0xFFFFF wrong (sign extension)" severity error;
+
         -- R-type has no immediate
         instr <= x"002081B3";   -- add x3, x1, x2
         wait for 10 ns;
