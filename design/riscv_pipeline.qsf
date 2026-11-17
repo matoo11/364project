@@ -13,3 +13,8 @@ set_global_assignment -name EDA_SIMULATION_TOOL "ModelSim-Altera (VHDL)"
 set_global_assignment -name EDA_OUTPUT_DATA_FORMAT VHDL -section_id eda_simulation
 
 # design files (add each new file here)
+set_global_assignment -name VHDL_FILE riscv_pkg.vhd
+set_global_assignment -name VHDL_FILE mux2.vhd
+set_global_assignment -name VHDL_FILE mux3.vhd
+set_global_assignment -name VHDL_FILE adder32.vhd
+set_global_assignment -name VHDL_FILE pc_reg.vhd
