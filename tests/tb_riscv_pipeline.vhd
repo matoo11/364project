@@ -6,6 +6,7 @@
 --   cpu1  p1_alu_pipe.s     add, sub, and, or
 --   cpu2  p2_mem_pipe.s     ld, sd
 --   cpu3  p3_branch_pipe.s  beq taken, not taken, loop
+--   cpu4  p_addi.s          addi (bonus)
 --
 -- The trace process prints which instruction of cpu1 is in each stage every cycle
 -- (the picture of 5 instructions in the pipeline at the same time).
@@ -30,8 +31,8 @@ architecture test of tb_riscv_pipeline is
         );
     end component;
 
-    type pc_array    is array (1 to 3) of std_logic_vector(63 downto 0);
-    type instr_array is array (1 to 3) of std_logic_vector(31 downto 0);
+    type pc_array    is array (1 to 4) of std_logic_vector(63 downto 0);
+    type instr_array is array (1 to 4) of std_logic_vector(31 downto 0);
 
     signal clk   : std_logic := '0';
     signal reset : std_logic := '1';
@@ -39,8 +40,8 @@ architecture test of tb_riscv_pipeline is
 
     signal pc    : pc_array;
     signal instr : instr_array;
-    signal dbg_reg1, dbg_reg2, dbg_reg3 : std_logic_vector(4 downto 0) := "00000";
-    signal dbg_val1, dbg_val2, dbg_val3 : std_logic_vector(63 downto 0);
+    signal dbg_reg1, dbg_reg2, dbg_reg3, dbg_reg4 : std_logic_vector(4 downto 0) := "00000";
+    signal dbg_val1, dbg_val2, dbg_val3, dbg_val4 : std_logic_vector(63 downto 0);
 
 begin
 
@@ -55,6 +56,10 @@ begin
     cpu3: riscv_pipeline generic map (PROG => 6)
         port map (clk => clk, reset => reset, pc_out => pc(3), instr_out => instr(3),
                   dbg_reg => dbg_reg3, dbg_val => dbg_val3);
+
+    cpu4: riscv_pipeline generic map (PROG => 7)
+        port map (clk => clk, reset => reset, pc_out => pc(4), instr_out => instr(4),
+                  dbg_reg => dbg_reg4, dbg_val => dbg_val4);
 
     clk <= not clk after 5 ns when not done else '0';
 
@@ -111,34 +116,42 @@ begin
         wait for 1 ns;
         reset <= '0';
 
-        -- the longest program (p3) needs about 50 cycles to finish
+        -- the longest program needs about 50 cycles to finish
         for i in 1 to 80 loop
             wait until rising_edge(clk);
         end loop;
         wait for 1 ns;
 
         -- p1_alu_pipe.s
-        check(dbg_reg1, dbg_val1, "00001", x"0000000000000005", "p1: x1");
-        check(dbg_reg1, dbg_val1, "00010", x"0000000000000007", "p1: x2");
-        check(dbg_reg1, dbg_val1, "00011", x"000000000000000C", "p1: x3 = x1 + x2");
-        check(dbg_reg1, dbg_val1, "00100", x"FFFFFFFFFFFFFFFE", "p1: x4 = x1 - x2");
-        check(dbg_reg1, dbg_val1, "00101", x"0000000000000005", "p1: x5 = x1 and x2");
-        check(dbg_reg1, dbg_val1, "00110", x"0000000000000007", "p1: x6 = x1 or x2");
-        check(dbg_reg1, dbg_val1, "00111", x"0000000000000002", "p1: x7 = x2 - x1");
+        check(dbg_reg1, dbg_val1, "00001", x"0000000000000005", "p1_alu_pipe: x1");
+        check(dbg_reg1, dbg_val1, "00010", x"0000000000000007", "p1_alu_pipe: x2");
+        check(dbg_reg1, dbg_val1, "00011", x"000000000000000C", "p1_alu_pipe: x3 = x1 + x2");
+        check(dbg_reg1, dbg_val1, "00100", x"FFFFFFFFFFFFFFFE", "p1_alu_pipe: x4 = x1 - x2");
+        check(dbg_reg1, dbg_val1, "00101", x"0000000000000005", "p1_alu_pipe: x5 = x1 and x2");
+        check(dbg_reg1, dbg_val1, "00110", x"0000000000000007", "p1_alu_pipe: x6 = x1 or x2");
+        check(dbg_reg1, dbg_val1, "00111", x"0000000000000002", "p1_alu_pipe: x7 = x2 - x1");
 
         -- p2_mem_pipe.s
-        check(dbg_reg2, dbg_val2, "00011", x"000000000000000C", "p2: x3 = 12");
-        check(dbg_reg2, dbg_val2, "00100", x"000000000000000C", "p2: x4 loaded from 16");
-        check(dbg_reg2, dbg_val2, "00101", x"0000000000000005", "p2: x5 loaded from 24");
-        check(dbg_reg2, dbg_val2, "00111", x"0000000000000018", "p2: x7 = 24");
-        check(dbg_reg2, dbg_val2, "00110", x"0000000000000007", "p2: x6 loaded from -16(x7)");
+        check(dbg_reg2, dbg_val2, "00011", x"000000000000000C", "p2_mem_pipe: x3 = 12");
+        check(dbg_reg2, dbg_val2, "00100", x"000000000000000C", "p2_mem_pipe: x4 loaded from 16");
+        check(dbg_reg2, dbg_val2, "00101", x"0000000000000005", "p2_mem_pipe: x5 loaded from 24");
+        check(dbg_reg2, dbg_val2, "00111", x"0000000000000018", "p2_mem_pipe: x7 = 24");
+        check(dbg_reg2, dbg_val2, "00110", x"0000000000000007", "p2_mem_pipe: x6 loaded from -16(x7)");
 
         -- p3_branch_pipe.s
-        check(dbg_reg3, dbg_val3, "00011", x"000000000000000C", "p3: x3 (beq not taken)");
-        check(dbg_reg3, dbg_val3, "00100", x"0000000000000000", "p3: x4 should be skipped");
-        check(dbg_reg3, dbg_val3, "00101", x"000000000000000E", "p3: x5 = 14");
-        check(dbg_reg3, dbg_val3, "00110", x"000000000000000F", "p3: x6 after the loop");
-        check(dbg_reg3, dbg_val3, "01001", x"000000000000000F", "p3: x9 = x6");
+        check(dbg_reg3, dbg_val3, "00011", x"000000000000000C", "p3_branch_pipe: x3 (beq not taken)");
+        check(dbg_reg3, dbg_val3, "00100", x"0000000000000000", "p3_branch_pipe: x4 should be skipped");
+        check(dbg_reg3, dbg_val3, "00101", x"000000000000000E", "p3_branch_pipe: x5 = 14");
+        check(dbg_reg3, dbg_val3, "00110", x"000000000000000F", "p3_branch_pipe: x6 after the loop");
+        check(dbg_reg3, dbg_val3, "01001", x"000000000000000F", "p3_branch_pipe: x9 = x6");
+
+        -- p_addi.s
+        check(dbg_reg4, dbg_val4, "00001", x"000000000000000A", "p_addi: x1 = 10");
+        check(dbg_reg4, dbg_val4, "00010", x"FFFFFFFFFFFFFFFD", "p_addi: x2 = -3");
+        check(dbg_reg4, dbg_val4, "00011", x"0000000000000007", "p_addi: x3 = x1 - 3");
+        check(dbg_reg4, dbg_val4, "00100", x"0000000000000007", "p_addi: x4 = x1 + x2");
+        check(dbg_reg4, dbg_val4, "00101", x"0000000000000809", "p_addi: x5 = x1 + 2047");
+        check(dbg_reg4, dbg_val4, "00000", x"0000000000000000", "p_addi: x0 stays 0");
 
         report "tb_riscv_pipeline finished";
         done <= true;

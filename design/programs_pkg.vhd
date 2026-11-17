@@ -10,6 +10,7 @@
 --   4  p1_alu_pipe.s     (the same programs with nops, for the pipeline)
 --   5  p2_mem_pipe.s
 --   6  p3_branch_pipe.s
+--   7  p_addi.s
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -137,6 +138,17 @@ package programs_pkg is
         others => NOP
     );
 
+    constant P_ADDI : rom_type := (
+        0  => x"00A00093",   -- addi x1, x0, 10
+        1  => x"FFD00113",   -- addi x2, x0, -3
+        2  => x"06300013",   -- addi x0, x0, 99
+        3  => x"00000013",   -- nop
+        4  => x"FFD08193",   -- addi x3, x1, -3
+        5  => x"00208233",   -- add x4, x1, x2
+        6  => x"7FF08293",   -- addi x5, x1, 2047
+        others => NOP
+    );
+
     function program (n : integer) return rom_type;
 
 end programs_pkg;
@@ -152,6 +164,7 @@ package body programs_pkg is
             when 4      => return P1_ALU_PIPE;
             when 5      => return P2_MEM_PIPE;
             when 6      => return P3_BRANCH_PIPE;
+            when 7      => return P_ADDI;
             when others => return DEMO;
         end case;
     end program;
