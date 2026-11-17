@@ -51,7 +51,8 @@ architecture structure of riscv_single is
     component control
         port (
             opcode                         : in  std_logic_vector(6 downto 0);
-            alu_src, mem_to_reg, reg_write : out std_logic;
+            alu_src, reg_write             : out std_logic;
+            mem_to_reg                     : out std_logic_vector(1 downto 0);
             mem_read, mem_write, branch    : out std_logic;
             alu_op                         : out std_logic_vector(1 downto 0);
             lui                            : out std_logic;
@@ -103,6 +104,14 @@ architecture structure of riscv_single is
         );
     end component;
 
+    component mux3
+        port (
+            a, b, c : in  std_logic_vector(63 downto 0);
+            sel     : in  std_logic_vector(1 downto 0);
+            y       : out std_logic_vector(63 downto 0)
+        );
+    end component;
+
     component data_mem
         port (
             clk                 : in  std_logic;
@@ -121,7 +130,8 @@ architecture structure of riscv_single is
     signal instr                 : std_logic_vector(31 downto 0);
 
     -- decode
-    signal alu_src, mem_to_reg, reg_write, mem_read, mem_write, branch : std_logic;
+    signal alu_src, reg_write, mem_read, mem_write, branch : std_logic;
+    signal mem_to_reg : std_logic_vector(1 downto 0);
     signal alu_op     : std_logic_vector(1 downto 0);
     signal lui        : std_logic;
     signal jump       : std_logic;
@@ -220,8 +230,8 @@ begin
     );
 
     ---------------------------------------------------------------- write-back
-    -- ALU result for R-type, the loaded value for ld
-    wb_mux: mux2 port map (a => alu_result, b => mem_data, sel => mem_to_reg, y => write_data);
+    -- ALU result (00), the loaded value for ld (01), or PC + 4 for jal (10)
+    wb_mux: mux3 port map (a => alu_result, b => mem_data, c => pc_plus4, sel => mem_to_reg, y => write_data);
 
     pc_out    <= pc;
     instr_out <= instr;

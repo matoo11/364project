@@ -62,7 +62,8 @@ architecture structure of riscv_pipeline is
     component control
         port (
             opcode                         : in  std_logic_vector(6 downto 0);
-            alu_src, mem_to_reg, reg_write : out std_logic;
+            alu_src, reg_write             : out std_logic;
+            mem_to_reg                     : out std_logic_vector(1 downto 0);
             mem_read, mem_write, branch    : out std_logic;
             alu_op                         : out std_logic_vector(1 downto 0);
             lui                            : out std_logic;
@@ -91,7 +92,8 @@ architecture structure of riscv_pipeline is
     component id_ex
         port (
             clk, reset : in std_logic;
-            reg_write_in, mem_to_reg_in : in std_logic;
+            reg_write_in  : in std_logic;
+            mem_to_reg_in : in std_logic_vector(1 downto 0);
             mem_read_in, mem_write_in, branch_in, jump_in : in std_logic;
             alu_src_in : in std_logic;
             alu_op_in  : in std_logic_vector(1 downto 0);
@@ -100,7 +102,8 @@ architecture structure of riscv_pipeline is
             funct3_in   : in std_logic_vector(2 downto 0);
             funct7b5_in : in std_logic;
             rd_in       : in std_logic_vector(4 downto 0);
-            reg_write_out, mem_to_reg_out : out std_logic;
+            reg_write_out  : out std_logic;
+            mem_to_reg_out : out std_logic_vector(1 downto 0);
             mem_read_out, mem_write_out, branch_out, jump_out : out std_logic;
             alu_src_out : out std_logic;
             alu_op_out  : out std_logic_vector(1 downto 0);
@@ -141,7 +144,8 @@ architecture structure of riscv_pipeline is
     component ex_mem
         port (
             clk, reset : in std_logic;
-            reg_write_in, mem_to_reg_in : in std_logic;
+            reg_write_in  : in std_logic;
+            mem_to_reg_in : in std_logic_vector(1 downto 0);
             mem_read_in, mem_write_in, branch_in, jump_in : in std_logic;
             branch_target_in : in std_logic_vector(63 downto 0);
             zero_in          : in std_logic;
@@ -149,14 +153,25 @@ architecture structure of riscv_pipeline is
             rd2_in           : in std_logic_vector(63 downto 0);
             rd_in            : in std_logic_vector(4 downto 0);
             funct3_in        : in std_logic_vector(2 downto 0);
-            reg_write_out, mem_to_reg_out : out std_logic;
+            pc4_in           : in std_logic_vector(63 downto 0);
+            reg_write_out  : out std_logic;
+            mem_to_reg_out : out std_logic_vector(1 downto 0);
             mem_read_out, mem_write_out, branch_out, jump_out : out std_logic;
             branch_target_out : out std_logic_vector(63 downto 0);
             zero_out          : out std_logic;
             alu_result_out    : out std_logic_vector(63 downto 0);
             rd2_out           : out std_logic_vector(63 downto 0);
             rd_out            : out std_logic_vector(4 downto 0);
-            funct3_out        : out std_logic_vector(2 downto 0)
+            funct3_out        : out std_logic_vector(2 downto 0);
+            pc4_out           : out std_logic_vector(63 downto 0)
+        );
+    end component;
+
+    component mux3
+        port (
+            a, b, c : in  std_logic_vector(63 downto 0);
+            sel     : in  std_logic_vector(1 downto 0);
+            y       : out std_logic_vector(63 downto 0)
         );
     end component;
 
@@ -173,12 +188,16 @@ architecture structure of riscv_pipeline is
     component mem_wb
         port (
             clk, reset : in std_logic;
-            reg_write_in, mem_to_reg_in : in std_logic;
+            reg_write_in  : in std_logic;
+            mem_to_reg_in : in std_logic_vector(1 downto 0);
             mem_data_in, alu_result_in  : in std_logic_vector(63 downto 0);
-            rd_in : in std_logic_vector(4 downto 0);
-            reg_write_out, mem_to_reg_out : out std_logic;
+            rd_in  : in std_logic_vector(4 downto 0);
+            pc4_in : in std_logic_vector(63 downto 0);
+            reg_write_out  : out std_logic;
+            mem_to_reg_out : out std_logic_vector(1 downto 0);
             mem_data_out, alu_result_out  : out std_logic_vector(63 downto 0);
-            rd_out : out std_logic_vector(4 downto 0)
+            rd_out  : out std_logic_vector(4 downto 0);
+            pc4_out : out std_logic_vector(63 downto 0)
         );
     end component;
 
@@ -192,7 +211,8 @@ architecture structure of riscv_pipeline is
     -- ID (outputs of IF/ID)
     signal id_pc    : std_logic_vector(63 downto 0);
     signal id_instr : std_logic_vector(31 downto 0);
-    signal id_alu_src, id_mem_to_reg, id_reg_write : std_logic;
+    signal id_alu_src, id_reg_write : std_logic;
+    signal id_mem_to_reg : std_logic_vector(1 downto 0);
     signal id_mem_read, id_mem_write, id_branch    : std_logic;
     signal id_alu_op   : std_logic_vector(1 downto 0);
     signal id_lui      : std_logic;
@@ -200,7 +220,9 @@ architecture structure of riscv_pipeline is
     signal id_rd1, id_rd2, id_imm : std_logic_vector(63 downto 0);
 
     -- EX (outputs of ID/EX)
-    signal ex_reg_write, ex_mem_to_reg            : std_logic;
+    signal ex_reg_write  : std_logic;
+    signal ex_mem_to_reg : std_logic_vector(1 downto 0);
+    signal ex_pc4        : std_logic_vector(63 downto 0);   -- return address for jal
     signal ex_mem_read, ex_mem_write, ex_branch   : std_logic;
     signal ex_alu_src : std_logic;
     signal ex_alu_op  : std_logic_vector(1 downto 0);
@@ -220,7 +242,9 @@ architecture structure of riscv_pipeline is
     signal ex_branch_target : std_logic_vector(63 downto 0);
 
     -- MEM (outputs of EX/MEM)
-    signal mem_reg_write, mem_mem_to_reg          : std_logic;
+    signal mem_reg_write  : std_logic;
+    signal mem_mem_to_reg : std_logic_vector(1 downto 0);
+    signal mem_pc4        : std_logic_vector(63 downto 0);
     signal mem_mem_read, mem_mem_write, mem_branch : std_logic;
     signal mem_branch_target : std_logic_vector(63 downto 0);
     signal mem_zero          : std_logic;
@@ -233,7 +257,8 @@ architecture structure of riscv_pipeline is
     signal mem_jump          : std_logic;
 
     -- WB (outputs of MEM/WB)
-    signal wb_mem_to_reg  : std_logic;
+    signal wb_mem_to_reg  : std_logic_vector(1 downto 0);
+    signal wb_pc4         : std_logic_vector(63 downto 0);
     signal wb_mem_data    : std_logic_vector(63 downto 0);
     signal wb_alu_result  : std_logic_vector(63 downto 0);
 
@@ -332,6 +357,9 @@ begin
     -- funct3 bit 0 is 0 for beq and 1 for bne
     ex_cond <= ex_zero xor ex_funct3(0);
 
+    -- PC + 4 of this instruction, written back by jal
+    pc4_add: adder64 port map (a => ex_pc, b => FOUR, sum => ex_pc4);
+
     -- branch target = PC of the branch + (imm shifted left 1)
     ex_imm_shifted <= ex_imm(62 downto 0) & '0';
     branch_add: adder64 port map (a => ex_pc, b => ex_imm_shifted, sum => ex_branch_target);
@@ -344,12 +372,13 @@ begin
         jump_in => ex_jump,
         branch_target_in => ex_branch_target, zero_in => ex_cond,
         alu_result_in => ex_alu_result, rd2_in => ex_rd2, rd_in => ex_rd, funct3_in => ex_funct3,
+        pc4_in => ex_pc4,
         reg_write_out => mem_reg_write, mem_to_reg_out => mem_mem_to_reg,
         mem_read_out => mem_mem_read, mem_write_out => mem_mem_write, branch_out => mem_branch,
         jump_out => mem_jump,
         branch_target_out => mem_branch_target, zero_out => mem_zero,
         alu_result_out => mem_alu_result, rd2_out => mem_rd2, rd_out => mem_rd,
-        funct3_out => mem_funct3
+        funct3_out => mem_funct3, pc4_out => mem_pc4
     );
 
     ---------------------------------------------------------------- MEM
@@ -373,14 +402,16 @@ begin
         clk => clk, reset => reset,
         reg_write_in => mem_reg_write, mem_to_reg_in => mem_mem_to_reg,
         mem_data_in => mem_data, alu_result_in => mem_alu_result, rd_in => mem_rd,
+        pc4_in => mem_pc4,
         reg_write_out => wb_reg_write, mem_to_reg_out => wb_mem_to_reg,
-        mem_data_out => wb_mem_data, alu_result_out => wb_alu_result, rd_out => wb_rd
+        mem_data_out => wb_mem_data, alu_result_out => wb_alu_result, rd_out => wb_rd,
+        pc4_out => wb_pc4
     );
 
     ---------------------------------------------------------------- WB
-    -- ALU result for R-type, the loaded value for ld.
+    -- ALU result (00), the loaded value for ld (01), or PC + 4 for jal (10).
     -- wb_rd and wb_reg_write come from MEM/WB, so the register written is the one of
     -- the instruction that is finishing, not the one being decoded (slide 61).
-    wb_mux: mux2 port map (a => wb_alu_result, b => wb_mem_data, sel => wb_mem_to_reg, y => wb_data);
+    wb_mux: mux3 port map (a => wb_alu_result, b => wb_mem_data, c => wb_pc4, sel => wb_mem_to_reg, y => wb_data);
 
 end structure;
