@@ -102,25 +102,27 @@ pc_reg ──> instr_mem ─┬─> control          alu_control            data
 |---|---|---|---|
 | [ ] | 0.1 | Install ModelSim-Intel Starter 17.1 (no commit: software only) | – |
 | [ ] | 0.2 | Install RARS (no commit: software only) | – |
-| [ ] | 0.3 | Create the Quartus project `design/riscv_pipeline.qpf` / `.qsf` (MAX 10 `10M50DAF484C7G`, VHDL-93) | `Create the Quartus project` |
-| [ ] | 0.4 | Add Quartus output folders (`db/`, `incremental_db/`, `output_files/`, `simulation/`, `work/`) to `.gitignore` | `Ignore Quartus and ModelSim output` |
-| [ ] | 0.5 | `tests/run.do`: compile `design/*.vhd` + one testbench and run it | `Add the ModelSim run script` |
-| [ ] | 0.6 | `design/riscv_pkg.vhd`: opcode constants | `Add opcode constants` |
-| [ ] | 0.7 | `riscv_pkg.vhd`: ALU operation codes | `Add ALU operation codes` |
+| [x] | 0.3 | Create the Quartus project `design/riscv_pipeline.qpf` / `.qsf` (MAX 10 `10M50DAF484C7G`, VHDL-93) | `Create the Quartus project` |
+| [x] | 0.4 | Add Quartus output folders (`db/`, `incremental_db/`, `output_files/`, `simulation/`, `work/`) to `.gitignore` | `Ignore Quartus and ModelSim output` |
+| [x] | 0.5 | `tests/run.do`: compile `design/*.vhd` + one testbench and run it | `Add the ModelSim run script` |
+| [x] | 0.6 | `design/riscv_pkg.vhd`: opcode constants | `Add opcode constants` |
+| [x] | 0.7 | `riscv_pkg.vhd`: ALU operation codes | `Add ALU operation codes` |
 
 ## Phase 1: Components
 
 ### Simple parts
 
+Testbenches 1.2-1.8 are written and pass the Quartus syntax check; tick them once they pass in ModelSim.
+
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
-| [ ] | 1.1 | `mux2.vhd`: 2-to-1, 32-bit | `Add the 2-to-1 mux` |
+| [x] | 1.1 | `mux2.vhd`: 2-to-1, 32-bit | `Add the 2-to-1 mux` |
 | [ ] | 1.2 | `tb_mux2.vhd`: `sel=0` → `a`, `sel=1` → `b` | `Test the 2-to-1 mux` |
-| [ ] | 1.3 | `mux3.vhd`: 3-to-1, 32-bit (WB: ALU / memory / PC+4) | `Add the 3-to-1 mux` |
+| [x] | 1.3 | `mux3.vhd`: 3-to-1, 32-bit (WB: ALU / memory / PC+4) | `Add the 3-to-1 mux` |
 | [ ] | 1.4 | `tb_mux3.vhd`: each select value | `Test the 3-to-1 mux` |
-| [ ] | 1.5 | `adder32.vhd`: 32-bit adder | `Add the 32-bit adder` |
+| [x] | 1.5 | `adder32.vhd`: 32-bit adder | `Add the 32-bit adder` |
 | [ ] | 1.6 | `tb_adder32.vhd`: 0+4, PC+4, negative offset, wrap-around | `Test the 32-bit adder` |
-| [ ] | 1.7 | `pc_reg.vhd`: PC register, synchronous reset to 0 | `Add the PC register` |
+| [x] | 1.7 | `pc_reg.vhd`: PC register, synchronous reset to 0 | `Add the PC register` |
 | [ ] | 1.8 | `tb_pc_reg.vhd`: reset, loads on rising edge, holds between edges | `Test the PC register` |
 
 ### Memories
