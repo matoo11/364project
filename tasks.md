@@ -12,6 +12,90 @@ Rules:
   error in ModelSim.
 - A part is only done when its testbench passes.
 
+## Project structure
+
+What the repo looks like when every task is done:
+
+```
+364project/
+├── README.md                  # written after the coding is finished
+├── brainstorm.md              # the plan
+├── tasks.md                   # this file
+├── .gitignore
+│
+├── design/                    # VHDL source + Quartus project
+│   ├── riscv_pipeline.qpf     # Quartus project
+│   ├── riscv_pipeline.qsf     # Quartus settings (chip, files, top level)
+│   ├── riscv_pkg.vhd          # shared constants: opcodes, ALU operation codes
+│   │
+│   ├── mux2.vhd               # 2-to-1 mux, 32-bit
+│   ├── mux3.vhd               # 3-to-1 mux, 32-bit
+│   ├── adder32.vhd            # 32-bit adder
+│   ├── pc_reg.vhd             # program counter
+│   ├── instr_mem.vhd          # instruction memory (ROM)
+│   ├── data_mem.vhd           # data memory (RAM)
+│   ├── reg_file.vhd           # 32 x 32-bit register file
+│   ├── imm_gen.vhd            # immediate generator
+│   ├── alu.vhd                # ALU
+│   ├── alu_control.vhd        # ALU control
+│   ├── control.vhd            # main control unit
+│   │
+│   ├── if_id.vhd              # pipeline register IF/ID
+│   ├── id_ex.vhd              # pipeline register ID/EX
+│   ├── ex_mem.vhd             # pipeline register EX/MEM
+│   ├── mem_wb.vhd             # pipeline register MEM/WB
+│   │
+│   ├── riscv_single.vhd       # top level: single-cycle (backup)
+│   └── riscv_pipeline.vhd     # top level: 5-stage pipeline (final)
+│
+├── tests/                     # ModelSim testbenches
+│   ├── run.do                 # compiles the design + one testbench and runs it
+│   ├── tb_mux2.vhd
+│   ├── tb_mux3.vhd
+│   ├── tb_adder32.vhd
+│   ├── tb_pc_reg.vhd
+│   ├── tb_instr_mem.vhd
+│   ├── tb_data_mem.vhd
+│   ├── tb_reg_file.vhd
+│   ├── tb_imm_gen.vhd
+│   ├── tb_alu.vhd
+│   ├── tb_alu_control.vhd
+│   ├── tb_control.vhd
+│   ├── tb_if_id.vhd
+│   ├── tb_id_ex.vhd
+│   ├── tb_ex_mem.vhd
+│   ├── tb_mem_wb.vhd
+│   ├── tb_riscv_single.vhd    # runs whole programs on the single-cycle CPU
+│   ├── tb_riscv_pipeline.vhd  # runs whole programs on the pipeline
+│   └── screenshots/           # waveforms and RTL Viewer images
+│
+├── programs/                  # test programs (RARS assembly + machine code)
+│   ├── p1_alu.s               # add, sub, and, or
+│   ├── p2_mem.s               # lw, sw
+│   ├── p3_branch.s            # beq
+│   ├── p1_alu_pipe.s          # the same programs with nops for the pipeline
+│   ├── p2_mem_pipe.s
+│   ├── p3_branch_pipe.s
+│   ├── p_addi.s, p_lui.s, p_bne.s, p_slt.s, p_lb_sb.s, p_jal.s   # bonus tests
+│   ├── p_final.s              # every instruction together
+│   └── *.hex                  # machine code exported from RARS for each program
+│
+├── research/                  # Part 2 (later)
+├── report/                    # report (later)
+└── slides/                    # presentation (later)
+```
+
+How the parts connect (the pipeline, left to right):
+
+```
+ IF                 ID                    EX                    MEM              WB
+pc_reg ──> instr_mem ─┬─> control          alu_control            data_mem         mux3 ──> reg_file
+   ^      adder32(+4) ├─> reg_file ──┐     mux2 (ALUSrc) ──> alu     │               (write rd)
+   │                  └─> imm_gen ───┘     adder32 (branch target)  │
+   └──────── mux2 (PCSrc) <────────────────────────────────────────┘
+       |IF/ID|              |ID/EX|                |EX/MEM|              |MEM/WB|
+```
+
 ## Phase 0: Setup
 
 | ✓ | # | Task | Commit message |
