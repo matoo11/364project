@@ -214,6 +214,7 @@ architecture structure of riscv_pipeline is
     signal mem_rd2           : std_logic_vector(63 downto 0);
     signal mem_rd            : std_logic_vector(4 downto 0);
     signal mem_data          : std_logic_vector(63 downto 0);   -- value loaded by ld
+    signal mem_pc_src        : std_logic;                       -- 1 = take the branch
 
     -- WB (outputs of MEM/WB)
     signal wb_mem_to_reg  : std_logic;
@@ -234,8 +235,8 @@ begin
 
     imem: instr_mem generic map (PROG => PROG) port map (addr => if_pc, instr => if_instr);
 
-    -- for now the PC just moves to the next instruction
-    if_pc_next <= if_pc_plus4;
+    -- PC + 4, or the branch target when the branch in MEM is taken
+    pc_mux: mux2 port map (a => if_pc_plus4, b => mem_branch_target, sel => mem_pc_src, y => if_pc_next);
 
     pc_out    <= if_pc;
     instr_out <= if_instr;
@@ -330,6 +331,10 @@ begin
         mem_write => mem_mem_write,
         rd        => mem_data
     );
+
+    -- the branch is decided here, in MEM (slide 86). The 3 instructions fetched after
+    -- it are already in the pipeline, so the programs put 3 nops after every branch.
+    mem_pc_src <= mem_branch and mem_zero;
 
     ---------------------------------------------------------------- MEM/WB
     memwb: mem_wb port map (
