@@ -275,8 +275,6 @@ begin
 
     immgen: imm_gen port map (instr => id_instr, imm => id_imm);
 
-    -- the value to write back is not connected yet
-    wb_data <= (others => '0');
 
     ---------------------------------------------------------------- ID/EX
     idex: id_ex port map (
@@ -341,5 +339,11 @@ begin
         reg_write_out => wb_reg_write, mem_to_reg_out => wb_mem_to_reg,
         mem_data_out => wb_mem_data, alu_result_out => wb_alu_result, rd_out => wb_rd
     );
+
+    ---------------------------------------------------------------- WB
+    -- ALU result for R-type, the loaded value for ld.
+    -- wb_rd and wb_reg_write come from MEM/WB, so the register written is the one of
+    -- the instruction that is finishing, not the one being decoded (slide 61).
+    wb_mux: mux2 port map (a => wb_alu_result, b => wb_mem_data, sel => wb_mem_to_reg, y => wb_data);
 
 end structure;
