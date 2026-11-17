@@ -5,6 +5,10 @@
 --
 -- Writing happens on the rising clock edge when MemWrite = 1.
 -- Reading is combinational and only gives data when MemRead = 1.
+--
+-- funct3 says how much to read: 011 = a doubleword (ld), 000 = one byte (lb).
+-- For lb the byte is chosen by the 3 lowest address bits and sign-extended.
+-- (funct3 defaults to 011, so it can be left unconnected for ld/sd only.)
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -17,6 +21,7 @@ entity data_mem is
         wd        : in  std_logic_vector(63 downto 0);   -- data to store
         mem_read  : in  std_logic;
         mem_write : in  std_logic;
+        funct3    : in  std_logic_vector(2 downto 0) := "011";
         rd        : out std_logic_vector(63 downto 0)    -- data loaded
     );
 end data_mem;
@@ -34,10 +39,12 @@ architecture behavior of data_mem is
     );
 
     signal index : integer range 0 to 63;
+    signal byte_n : integer range 0 to 7;   -- which byte of the doubleword
 
 begin
 
-    index <= to_integer(unsigned(addr(8 downto 3)));
+    index  <= to_integer(unsigned(addr(8 downto 3)));
+    byte_n <= to_integer(unsigned(addr(2 downto 0)));
 
     process (clk)
     begin
@@ -48,6 +55,27 @@ begin
         end if;
     end process;
 
-    rd <= ram(index) when mem_read = '1' else (others => '0');
+    process (ram, index, byte_n, mem_read, funct3)
+        variable dw : std_logic_vector(63 downto 0);
+        variable b  : std_logic_vector(7 downto 0);
+        variable s  : std_logic_vector(55 downto 0);   -- copies of the byte's sign bit
+    begin
+        dw := ram(index);
+        b  := dw(7 downto 0);
+        for i in 0 to 7 loop
+            if byte_n = i then
+                b := dw(8 * i + 7 downto 8 * i);
+            end if;
+        end loop;
+
+        if mem_read = '0' then
+            rd <= (others => '0');
+        elsif funct3 = "000" then
+            s  := (others => b(7));
+            rd <= s & b;                      -- lb: sign-extend the byte
+        else
+            rd <= dw;                         -- ld
+        end if;
+    end process;
 
 end behavior;
