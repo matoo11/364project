@@ -14,7 +14,7 @@ entity ex_mem is
         clk, reset : in std_logic;
 
         reg_write_in, mem_to_reg_in : in std_logic;            -- WB
-        mem_read_in, mem_write_in, branch_in : in std_logic;   -- M
+        mem_read_in, mem_write_in, branch_in, jump_in : in std_logic;   -- M
 
         branch_target_in : in std_logic_vector(63 downto 0);
         zero_in          : in std_logic;
@@ -24,7 +24,7 @@ entity ex_mem is
         funct3_in        : in std_logic_vector(2 downto 0);
 
         reg_write_out, mem_to_reg_out : out std_logic;
-        mem_read_out, mem_write_out, branch_out : out std_logic;
+        mem_read_out, mem_write_out, branch_out, jump_out : out std_logic;
 
         branch_target_out : out std_logic_vector(63 downto 0);
         zero_out          : out std_logic;
@@ -46,6 +46,7 @@ begin
                 mem_read_out      <= '0';
                 mem_write_out     <= '0';
                 branch_out        <= '0';
+                jump_out          <= '0';
                 branch_target_out <= (others => '0');
                 zero_out          <= '0';
                 alu_result_out    <= (others => '0');
@@ -58,6 +59,7 @@ begin
                 mem_read_out      <= mem_read_in;
                 mem_write_out     <= mem_write_in;
                 branch_out        <= branch_in;
+                jump_out          <= jump_in;
                 branch_target_out <= branch_target_in;
                 zero_out          <= zero_in;
                 alu_result_out    <= alu_result_in;

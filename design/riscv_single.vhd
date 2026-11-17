@@ -54,7 +54,8 @@ architecture structure of riscv_single is
             alu_src, mem_to_reg, reg_write : out std_logic;
             mem_read, mem_write, branch    : out std_logic;
             alu_op                         : out std_logic_vector(1 downto 0);
-            lui                            : out std_logic
+            lui                            : out std_logic;
+            jump                           : out std_logic
         );
     end component;
 
@@ -123,6 +124,7 @@ architecture structure of riscv_single is
     signal alu_src, mem_to_reg, reg_write, mem_read, mem_write, branch : std_logic;
     signal alu_op     : std_logic_vector(1 downto 0);
     signal lui        : std_logic;
+    signal jump       : std_logic;
     signal rd1, rd2   : std_logic_vector(63 downto 0);   -- values of rs1 and rs2
     signal imm        : std_logic_vector(63 downto 0);
     signal write_data : std_logic_vector(63 downto 0);   -- what goes back into rd
@@ -161,7 +163,8 @@ begin
         mem_write  => mem_write,
         branch     => branch,
         alu_op     => alu_op,
-        lui        => lui
+        lui        => lui,
+        jump       => jump
     );
 
     regs: reg_file port map (
@@ -201,7 +204,8 @@ begin
 
     -- take the branch for beq when the registers are equal (zero = 1)
     -- and for bne when they are not (zero = 0); funct3 bit 0 is 0 for beq, 1 for bne
-    pc_src <= branch and (zero xor instr(12));
+    -- jal always jumps
+    pc_src <= jump or (branch and (zero xor instr(12)));
 
     ---------------------------------------------------------------- memory
     -- the ALU result is the address, rs2 is the value sd stores

@@ -16,7 +16,8 @@ architecture test of tb_control is
             alu_src, mem_to_reg, reg_write           : out std_logic;
             mem_read, mem_write, branch              : out std_logic;
             alu_op                                   : out std_logic_vector(1 downto 0);
-            lui                                      : out std_logic
+            lui                                      : out std_logic;
+            jump                                     : out std_logic
         );
     end component;
 
@@ -24,6 +25,7 @@ architecture test of tb_control is
     signal alu_src, mem_to_reg, reg_write, mem_read, mem_write, branch : std_logic;
     signal alu_op : std_logic_vector(1 downto 0);
     signal lui    : std_logic;
+    signal jump   : std_logic;
 
     -- all signals in one vector, in the table's order, so each row is one compare:
     -- ALUSrc MemtoReg RegWrite MemRead MemWrite Branch ALUOp(2)
@@ -34,7 +36,7 @@ begin
     uut: control port map (opcode => opcode, alu_src => alu_src, mem_to_reg => mem_to_reg,
                            reg_write => reg_write, mem_read => mem_read,
                            mem_write => mem_write, branch => branch, alu_op => alu_op,
-                           lui => lui);
+                           lui => lui, jump => jump);
 
     sigs <= alu_src & mem_to_reg & reg_write & mem_read & mem_write & branch & alu_op;
 
@@ -66,9 +68,13 @@ begin
         wait for 10 ns;
         assert sigs = "10100000" and lui = '1' report "lui signals wrong" severity error;
 
+        opcode <= "1101111";   -- jal
+        wait for 10 ns;
+        assert reg_write = '1' and jump = '1' and branch = '0' report "jal signals wrong" severity error;
+
         opcode <= "1111111";   -- not an instruction we know
         wait for 10 ns;
-        assert sigs = "00000000" report "unknown opcode should do nothing" severity error;
+        assert sigs = "00000000" and jump = '0' and lui = '0' report "unknown opcode should do nothing" severity error;
 
         report "tb_control finished";
         wait;

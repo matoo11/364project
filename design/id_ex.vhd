@@ -15,7 +15,7 @@ entity id_ex is
         -- control: WB
         reg_write_in, mem_to_reg_in : in std_logic;
         -- control: M
-        mem_read_in, mem_write_in, branch_in : in std_logic;
+        mem_read_in, mem_write_in, branch_in, jump_in : in std_logic;
         -- control: EX
         alu_src_in : in std_logic;
         alu_op_in  : in std_logic_vector(1 downto 0);
@@ -30,7 +30,7 @@ entity id_ex is
         rd_in       : in std_logic_vector(4 downto 0);
 
         reg_write_out, mem_to_reg_out : out std_logic;
-        mem_read_out, mem_write_out, branch_out : out std_logic;
+        mem_read_out, mem_write_out, branch_out, jump_out : out std_logic;
         alu_src_out : out std_logic;
         alu_op_out  : out std_logic_vector(1 downto 0);
         lui_out     : out std_logic;
@@ -57,6 +57,7 @@ begin
                 mem_read_out   <= '0';
                 mem_write_out  <= '0';
                 branch_out     <= '0';
+                jump_out       <= '0';
                 alu_src_out    <= '0';
                 alu_op_out     <= "00";
                 lui_out        <= '0';
@@ -73,6 +74,7 @@ begin
                 mem_read_out   <= mem_read_in;
                 mem_write_out  <= mem_write_in;
                 branch_out     <= branch_in;
+                jump_out       <= jump_in;
                 alu_src_out    <= alu_src_in;
                 alu_op_out     <= alu_op_in;
                 lui_out        <= lui_in;

@@ -65,7 +65,8 @@ architecture structure of riscv_pipeline is
             alu_src, mem_to_reg, reg_write : out std_logic;
             mem_read, mem_write, branch    : out std_logic;
             alu_op                         : out std_logic_vector(1 downto 0);
-            lui                            : out std_logic
+            lui                            : out std_logic;
+            jump                           : out std_logic
         );
     end component;
 
@@ -91,7 +92,7 @@ architecture structure of riscv_pipeline is
         port (
             clk, reset : in std_logic;
             reg_write_in, mem_to_reg_in : in std_logic;
-            mem_read_in, mem_write_in, branch_in : in std_logic;
+            mem_read_in, mem_write_in, branch_in, jump_in : in std_logic;
             alu_src_in : in std_logic;
             alu_op_in  : in std_logic_vector(1 downto 0);
             lui_in     : in std_logic;
@@ -100,7 +101,7 @@ architecture structure of riscv_pipeline is
             funct7b5_in : in std_logic;
             rd_in       : in std_logic_vector(4 downto 0);
             reg_write_out, mem_to_reg_out : out std_logic;
-            mem_read_out, mem_write_out, branch_out : out std_logic;
+            mem_read_out, mem_write_out, branch_out, jump_out : out std_logic;
             alu_src_out : out std_logic;
             alu_op_out  : out std_logic_vector(1 downto 0);
             lui_out     : out std_logic;
@@ -141,7 +142,7 @@ architecture structure of riscv_pipeline is
         port (
             clk, reset : in std_logic;
             reg_write_in, mem_to_reg_in : in std_logic;
-            mem_read_in, mem_write_in, branch_in : in std_logic;
+            mem_read_in, mem_write_in, branch_in, jump_in : in std_logic;
             branch_target_in : in std_logic_vector(63 downto 0);
             zero_in          : in std_logic;
             alu_result_in    : in std_logic_vector(63 downto 0);
@@ -149,7 +150,7 @@ architecture structure of riscv_pipeline is
             rd_in            : in std_logic_vector(4 downto 0);
             funct3_in        : in std_logic_vector(2 downto 0);
             reg_write_out, mem_to_reg_out : out std_logic;
-            mem_read_out, mem_write_out, branch_out : out std_logic;
+            mem_read_out, mem_write_out, branch_out, jump_out : out std_logic;
             branch_target_out : out std_logic_vector(63 downto 0);
             zero_out          : out std_logic;
             alu_result_out    : out std_logic_vector(63 downto 0);
@@ -195,6 +196,7 @@ architecture structure of riscv_pipeline is
     signal id_mem_read, id_mem_write, id_branch    : std_logic;
     signal id_alu_op   : std_logic_vector(1 downto 0);
     signal id_lui      : std_logic;
+    signal id_jump     : std_logic;
     signal id_rd1, id_rd2, id_imm : std_logic_vector(63 downto 0);
 
     -- EX (outputs of ID/EX)
@@ -203,6 +205,7 @@ architecture structure of riscv_pipeline is
     signal ex_alu_src : std_logic;
     signal ex_alu_op  : std_logic_vector(1 downto 0);
     signal ex_lui     : std_logic;
+    signal ex_jump    : std_logic;
     signal ex_pc, ex_rd1, ex_rd2, ex_imm : std_logic_vector(63 downto 0);
     signal ex_funct3   : std_logic_vector(2 downto 0);
     signal ex_funct7b5 : std_logic;
@@ -227,6 +230,7 @@ architecture structure of riscv_pipeline is
     signal mem_funct3        : std_logic_vector(2 downto 0);   -- size for the data memory
     signal mem_data          : std_logic_vector(63 downto 0);   -- value loaded by ld
     signal mem_pc_src        : std_logic;                       -- 1 = take the branch
+    signal mem_jump          : std_logic;
 
     -- WB (outputs of MEM/WB)
     signal wb_mem_to_reg  : std_logic;
@@ -270,7 +274,8 @@ begin
         mem_write  => id_mem_write,
         branch     => id_branch,
         alu_op     => id_alu_op,
-        lui        => id_lui
+        lui        => id_lui,
+        jump       => id_jump
     );
 
     -- reads rs1 and rs2 for the instruction in ID; the write port is used by WB
@@ -295,12 +300,14 @@ begin
         clk => clk, reset => reset,
         reg_write_in => id_reg_write, mem_to_reg_in => id_mem_to_reg,
         mem_read_in => id_mem_read, mem_write_in => id_mem_write, branch_in => id_branch,
+        jump_in => id_jump,
         alu_src_in => id_alu_src, alu_op_in => id_alu_op, lui_in => id_lui,
         pc_in => id_pc, rd1_in => id_rd1, rd2_in => id_rd2, imm_in => id_imm,
         funct3_in => id_instr(14 downto 12), funct7b5_in => id_instr(30),
         rd_in => id_instr(11 downto 7),
         reg_write_out => ex_reg_write, mem_to_reg_out => ex_mem_to_reg,
         mem_read_out => ex_mem_read, mem_write_out => ex_mem_write, branch_out => ex_branch,
+        jump_out => ex_jump,
         alu_src_out => ex_alu_src, alu_op_out => ex_alu_op, lui_out => ex_lui,
         pc_out => ex_pc, rd1_out => ex_rd1, rd2_out => ex_rd2, imm_out => ex_imm,
         funct3_out => ex_funct3, funct7b5_out => ex_funct7b5, rd_out => ex_rd
@@ -334,10 +341,12 @@ begin
         clk => clk, reset => reset,
         reg_write_in => ex_reg_write, mem_to_reg_in => ex_mem_to_reg,
         mem_read_in => ex_mem_read, mem_write_in => ex_mem_write, branch_in => ex_branch,
+        jump_in => ex_jump,
         branch_target_in => ex_branch_target, zero_in => ex_cond,
         alu_result_in => ex_alu_result, rd2_in => ex_rd2, rd_in => ex_rd, funct3_in => ex_funct3,
         reg_write_out => mem_reg_write, mem_to_reg_out => mem_mem_to_reg,
         mem_read_out => mem_mem_read, mem_write_out => mem_mem_write, branch_out => mem_branch,
+        jump_out => mem_jump,
         branch_target_out => mem_branch_target, zero_out => mem_zero,
         alu_result_out => mem_alu_result, rd2_out => mem_rd2, rd_out => mem_rd,
         funct3_out => mem_funct3
@@ -356,7 +365,8 @@ begin
 
     -- the branch is decided here, in MEM (slide 86). The 3 instructions fetched after
     -- it are already in the pipeline, so the programs put 3 nops after every branch.
-    mem_pc_src <= mem_branch and mem_zero;
+    -- jal always jumps, a branch only when its condition is true
+    mem_pc_src <= mem_jump or (mem_branch and mem_zero);
 
     ---------------------------------------------------------------- MEM/WB
     memwb: mem_wb port map (

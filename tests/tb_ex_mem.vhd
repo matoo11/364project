@@ -13,7 +13,7 @@ architecture test of tb_ex_mem is
         port (
             clk, reset : in std_logic;
             reg_write_in, mem_to_reg_in : in std_logic;
-            mem_read_in, mem_write_in, branch_in : in std_logic;
+            mem_read_in, mem_write_in, branch_in, jump_in : in std_logic;
             branch_target_in : in std_logic_vector(63 downto 0);
             zero_in          : in std_logic;
             alu_result_in    : in std_logic_vector(63 downto 0);
@@ -21,7 +21,7 @@ architecture test of tb_ex_mem is
             rd_in            : in std_logic_vector(4 downto 0);
             funct3_in        : in std_logic_vector(2 downto 0);
             reg_write_out, mem_to_reg_out : out std_logic;
-            mem_read_out, mem_write_out, branch_out : out std_logic;
+            mem_read_out, mem_write_out, branch_out, jump_out : out std_logic;
             branch_target_out : out std_logic_vector(63 downto 0);
             zero_out          : out std_logic;
             alu_result_out    : out std_logic_vector(63 downto 0);
@@ -46,17 +46,19 @@ architecture test of tb_ex_mem is
     signal zero_out : std_logic;
     signal rd_out   : std_logic_vector(4 downto 0);
     signal funct3_out : std_logic_vector(2 downto 0);
+    signal jump_out   : std_logic;
 
 begin
 
     uut: ex_mem port map (
         clk => clk, reset => reset,
         reg_write_in => ctrl_in(4), mem_to_reg_in => ctrl_in(3),
-        mem_read_in => ctrl_in(2), mem_write_in => ctrl_in(1), branch_in => ctrl_in(0),
+        mem_read_in => ctrl_in(2), mem_write_in => ctrl_in(1), branch_in => ctrl_in(0), jump_in => '0',
         branch_target_in => target_in, zero_in => zero_in, alu_result_in => result_in,
         rd2_in => rd2_in, rd_in => rd_in, funct3_in => "000",
         reg_write_out => ctrl_out(4), mem_to_reg_out => ctrl_out(3),
         mem_read_out => ctrl_out(2), mem_write_out => ctrl_out(1), branch_out => ctrl_out(0),
+        jump_out => jump_out,
         branch_target_out => target_out, zero_out => zero_out, alu_result_out => result_out,
         rd2_out => rd2_out, rd_out => rd_out, funct3_out => funct3_out
     );
@@ -67,7 +69,7 @@ begin
     begin
         wait until rising_edge(clk);
         wait for 1 ns;
-        assert ctrl_out = "00000" and zero_out = '0'
+        assert ctrl_out = "00000" and zero_out = '0' and jump_out = '0'
             report "reset should clear EX/MEM (no branch taken after reset)" severity error;
 
         reset <= '0';
