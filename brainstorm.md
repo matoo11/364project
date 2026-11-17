@@ -56,8 +56,8 @@ Pipelined needs only groups 1-2 (6 instructions). Single-cycle can use all 4 (12
 
 - [ ] Which simulator does the course use? (Logisim Evolution, Digital, or Verilog in Vivado/ModelSim)
 - [ ] Group members (up to 3): names and IDs for the cover page
-- [ ] Final choice: single-cycle or pipelined
-- [ ] Which bonus instructions
+- [x] Final choice: **pipelined** (decided 16 Nov: base 20/20 + up to 2 bonus)
+- [x] Bonus instructions: group 1 (`lui`, `addi`, `bne`) and group 2 (`lb`/`sb`, `slt`, `jal`)
 
 ## 6. Part 2 research
 
