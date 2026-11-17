@@ -47,6 +47,15 @@ begin
         wait for 10 ns;
         assert imm = x"FFFFFFFFFFFFFFF0" report "sd -16 wrong" severity error;
 
+        -- B-type: the output is offset / 2 (the datapath shifts it left 1)
+        instr <= x"00208863";   -- beq x1, x2, +16
+        wait for 10 ns;
+        assert imm = x"0000000000000008" report "beq +16 should give 8" severity error;
+
+        instr <= x"FE208CE3";   -- beq x1, x2, -8 (a loop going back)
+        wait for 10 ns;
+        assert imm = x"FFFFFFFFFFFFFFFC" report "beq -8 should give -4" severity error;
+
         -- R-type has no immediate
         instr <= x"002081B3";   -- add x3, x1, x2
         wait for 10 ns;
