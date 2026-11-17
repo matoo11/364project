@@ -71,9 +71,10 @@ Testing: one testbench per part in `tests/` (`tb_alu.vhd`, `tb_reg_file.vhd`, ..
 ModelSim, plus `tb_riscv_pipeline.vhd` that runs a whole program and checks the registers.
 Waveform screenshots go in the report's Results section.
 
-Register writes happen on the clock edge and reads are combinational, so an instruction
-only sees a value once the writing instruction has finished WB: dependent instructions
-need 3 `nop`s between them in the test programs (and branches need `nop`s after them).
+Like the textbook, the register file writes in the first half of the cycle (falling edge)
+and reads in the second half, so an instruction in ID can read a value WB writes in the
+same cycle: dependent instructions need 2 `nop`s between them in the test programs.
+The branch is decided in MEM, so 3 `nop`s go after each branch.
 
 ## 4. Test programs
 
