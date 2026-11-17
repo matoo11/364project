@@ -15,4 +15,11 @@ package riscv_pkg is
     constant OP_LUI    : std_logic_vector(6 downto 0) := "0110111";
     constant OP_JAL    : std_logic_vector(6 downto 0) := "1101111";
 
+    -- ALU operations (same 4-bit codes as the ALU control table in chapter 4)
+    constant ALU_AND : std_logic_vector(3 downto 0) := "0000";
+    constant ALU_OR  : std_logic_vector(3 downto 0) := "0001";
+    constant ALU_ADD : std_logic_vector(3 downto 0) := "0010";
+    constant ALU_SUB : std_logic_vector(3 downto 0) := "0110";
+    constant ALU_SLT : std_logic_vector(3 downto 0) := "0111";
+
 end riscv_pkg;
