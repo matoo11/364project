@@ -1,0 +1,38 @@
+-- imm_gen.vhd
+-- Immediate generator: takes the immediate bits out of the instruction
+-- and sign-extends them to 64 bits. Which bits depends on the format:
+--   I-type (ld, addi)  imm[11:0] = instr[31:20]
+--   S-type (sd)        imm[11:0] = instr[31:25] & instr[11:7]
+
+library ieee;
+use ieee.std_logic_1164.all;
+use work.riscv_pkg.all;
+
+entity imm_gen is
+    port (
+        instr : in  std_logic_vector(31 downto 0);
+        imm   : out std_logic_vector(63 downto 0)
+    );
+end imm_gen;
+
+architecture behavior of imm_gen is
+    signal opcode : std_logic_vector(6 downto 0);
+    signal sign   : std_logic_vector(51 downto 0);   -- copies of the sign bit (instr 31)
+begin
+
+    opcode <= instr(6 downto 0);
+    sign   <= (others => instr(31));
+
+    process (opcode, instr, sign)
+    begin
+        case opcode is
+            when OP_LOAD | OP_ITYPE =>
+                imm <= sign & instr(31 downto 20);
+            when OP_STORE =>
+                imm <= sign & instr(31 downto 25) & instr(11 downto 7);
+            when others =>
+                imm <= (others => '0');   -- R-type has no immediate
+        end case;
+    end process;
+
+end behavior;
