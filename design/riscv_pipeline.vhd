@@ -10,7 +10,7 @@ use work.riscv_pkg.all;
 
 entity riscv_pipeline is
     generic (
-        PROG : integer := 1   -- which test program is in the instruction memory
+        PROG : integer := 4   -- which test program is in the instruction memory
     );
     port (
         clk   : in  std_logic;
