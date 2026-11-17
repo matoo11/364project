@@ -1,8 +1,10 @@
 -- tb_riscv_single.vhd
 -- Runs the test programs on the single-cycle processor and checks the registers
 -- at the end against the values worked out by hand (written at the top of each .s file).
+-- Each program gets its own copy of the processor, and they all run at the same time.
 --
--- p1_alu.s : add, sub, and, or
+--   cpu1  p1_alu.s     add, sub, and, or
+--   cpu2  p2_mem.s     ld, sd (the stored values are loaded back to check memory)
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -23,34 +25,42 @@ architecture test of tb_riscv_single is
         );
     end component;
 
+    type pc_array    is array (1 to 3) of std_logic_vector(63 downto 0);
+    type instr_array is array (1 to 3) of std_logic_vector(31 downto 0);
+
     signal clk   : std_logic := '0';
     signal reset : std_logic := '1';
     signal done  : boolean := false;
 
-    -- program 1
-    signal pc1      : std_logic_vector(63 downto 0);
-    signal instr1   : std_logic_vector(31 downto 0);
-    signal dbg_reg1 : std_logic_vector(4 downto 0) := "00000";
-    signal dbg_val1 : std_logic_vector(63 downto 0);
+    signal pc    : pc_array;
+    signal instr : instr_array;
+    signal dbg_reg1, dbg_reg2 : std_logic_vector(4 downto 0) := "00000";
+    signal dbg_val1, dbg_val2 : std_logic_vector(63 downto 0);
 
 begin
 
     cpu1: riscv_single generic map (PROG => 1)
-        port map (clk => clk, reset => reset, pc_out => pc1, instr_out => instr1,
+        port map (clk => clk, reset => reset, pc_out => pc(1), instr_out => instr(1),
                   dbg_reg => dbg_reg1, dbg_val => dbg_val1);
+
+    cpu2: riscv_single generic map (PROG => 2)
+        port map (clk => clk, reset => reset, pc_out => pc(2), instr_out => instr(2),
+                  dbg_reg => dbg_reg2, dbg_val => dbg_val2);
 
     clk <= not clk after 5 ns when not done else '0';
 
     process
 
-        -- look at register n of cpu1 and compare it with what we expect
-        procedure check1 (n : in std_logic_vector(4 downto 0);
-                          expected : in std_logic_vector(63 downto 0);
-                          name : in string) is
+        -- put register number n on a debug port and compare the value with what we expect
+        procedure check (signal sel : out std_logic_vector(4 downto 0);
+                         signal val : in  std_logic_vector(63 downto 0);
+                         n          : in  std_logic_vector(4 downto 0);
+                         expected   : in  std_logic_vector(63 downto 0);
+                         name       : in  string) is
         begin
-            dbg_reg1 <= n;
+            sel <= n;
             wait for 1 ns;
-            assert dbg_val1 = expected report "p1: " & name & " is wrong" severity error;
+            assert val = expected report name & " is wrong" severity error;
         end procedure;
 
     begin
@@ -59,19 +69,27 @@ begin
         wait for 1 ns;
         reset <= '0';
 
-        -- 7 instructions, one per cycle, plus a few spare cycles
-        for i in 1 to 10 loop
+        -- one instruction per cycle; 30 cycles is more than any program needs
+        for i in 1 to 30 loop
             wait until rising_edge(clk);
         end loop;
         wait for 1 ns;
 
-        check1("00001", x"0000000000000005", "x1");
-        check1("00010", x"0000000000000007", "x2");
-        check1("00011", x"000000000000000C", "x3 = x1 + x2");
-        check1("00100", x"FFFFFFFFFFFFFFFE", "x4 = x1 - x2");
-        check1("00101", x"0000000000000005", "x5 = x1 and x2");
-        check1("00110", x"0000000000000007", "x6 = x1 or x2");
-        check1("00111", x"0000000000000002", "x7 = x2 - x1");
+        -- p1_alu.s
+        check(dbg_reg1, dbg_val1, "00001", x"0000000000000005", "p1: x1");
+        check(dbg_reg1, dbg_val1, "00010", x"0000000000000007", "p1: x2");
+        check(dbg_reg1, dbg_val1, "00011", x"000000000000000C", "p1: x3 = x1 + x2");
+        check(dbg_reg1, dbg_val1, "00100", x"FFFFFFFFFFFFFFFE", "p1: x4 = x1 - x2");
+        check(dbg_reg1, dbg_val1, "00101", x"0000000000000005", "p1: x5 = x1 and x2");
+        check(dbg_reg1, dbg_val1, "00110", x"0000000000000007", "p1: x6 = x1 or x2");
+        check(dbg_reg1, dbg_val1, "00111", x"0000000000000002", "p1: x7 = x2 - x1");
+
+        -- p2_mem.s
+        check(dbg_reg2, dbg_val2, "00011", x"000000000000000C", "p2: x3 = 12");
+        check(dbg_reg2, dbg_val2, "00100", x"000000000000000C", "p2: x4 loaded from 16");
+        check(dbg_reg2, dbg_val2, "00101", x"0000000000000005", "p2: x5 loaded from 24");
+        check(dbg_reg2, dbg_val2, "00111", x"0000000000000018", "p2: x7 = 24");
+        check(dbg_reg2, dbg_val2, "00110", x"0000000000000007", "p2: x6 loaded from -16(x7)");
 
         report "tb_riscv_single finished";
         done <= true;
