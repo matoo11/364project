@@ -69,6 +69,25 @@ begin
         wait for 10 ns;
         assert result = x"0000000000000018" report "32 + (-8) should be 24" severity error;
 
+        -- slt: signed compare
+        op <= "0111";
+        a <= x"0000000000000003";  b <= x"0000000000000005";
+        wait for 10 ns;
+        assert result = x"0000000000000001" report "3 < 5 should give 1" severity error;
+
+        a <= x"0000000000000005";  b <= x"0000000000000003";
+        wait for 10 ns;
+        assert result = x"0000000000000000" report "5 < 3 should give 0" severity error;
+
+        a <= x"0000000000000005";  b <= x"0000000000000005";
+        wait for 10 ns;
+        assert result = x"0000000000000000" report "5 < 5 should give 0" severity error;
+
+        -- -1 < 1 is true when signed (as unsigned 0xFFFF... would be bigger)
+        a <= x"FFFFFFFFFFFFFFFF";  b <= x"0000000000000001";
+        wait for 10 ns;
+        assert result = x"0000000000000001" report "-1 < 1 should give 1 (signed)" severity error;
+
         report "tb_alu finished";
         wait;
     end process;
