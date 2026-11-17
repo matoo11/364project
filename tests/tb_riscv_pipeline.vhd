@@ -5,6 +5,7 @@
 --
 --   cpu1  p1_alu_pipe.s     add, sub, and, or
 --   cpu2  p2_mem_pipe.s     ld, sd
+--   cpu3  p3_branch_pipe.s  beq taken, not taken, loop
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -25,8 +26,8 @@ architecture test of tb_riscv_pipeline is
         );
     end component;
 
-    type pc_array    is array (1 to 2) of std_logic_vector(63 downto 0);
-    type instr_array is array (1 to 2) of std_logic_vector(31 downto 0);
+    type pc_array    is array (1 to 3) of std_logic_vector(63 downto 0);
+    type instr_array is array (1 to 3) of std_logic_vector(31 downto 0);
 
     signal clk   : std_logic := '0';
     signal reset : std_logic := '1';
@@ -34,8 +35,8 @@ architecture test of tb_riscv_pipeline is
 
     signal pc    : pc_array;
     signal instr : instr_array;
-    signal dbg_reg1, dbg_reg2 : std_logic_vector(4 downto 0) := "00000";
-    signal dbg_val1, dbg_val2 : std_logic_vector(63 downto 0);
+    signal dbg_reg1, dbg_reg2, dbg_reg3 : std_logic_vector(4 downto 0) := "00000";
+    signal dbg_val1, dbg_val2, dbg_val3 : std_logic_vector(63 downto 0);
 
 begin
 
@@ -46,6 +47,10 @@ begin
     cpu2: riscv_pipeline generic map (PROG => 5)
         port map (clk => clk, reset => reset, pc_out => pc(2), instr_out => instr(2),
                   dbg_reg => dbg_reg2, dbg_val => dbg_val2);
+
+    cpu3: riscv_pipeline generic map (PROG => 6)
+        port map (clk => clk, reset => reset, pc_out => pc(3), instr_out => instr(3),
+                  dbg_reg => dbg_reg3, dbg_val => dbg_val3);
 
     clk <= not clk after 5 ns when not done else '0';
 
@@ -90,6 +95,13 @@ begin
         check(dbg_reg2, dbg_val2, "00101", x"0000000000000005", "p2: x5 loaded from 24");
         check(dbg_reg2, dbg_val2, "00111", x"0000000000000018", "p2: x7 = 24");
         check(dbg_reg2, dbg_val2, "00110", x"0000000000000007", "p2: x6 loaded from -16(x7)");
+
+        -- p3_branch_pipe.s
+        check(dbg_reg3, dbg_val3, "00011", x"000000000000000C", "p3: x3 (beq not taken)");
+        check(dbg_reg3, dbg_val3, "00100", x"0000000000000000", "p3: x4 should be skipped");
+        check(dbg_reg3, dbg_val3, "00101", x"000000000000000E", "p3: x5 = 14");
+        check(dbg_reg3, dbg_val3, "00110", x"000000000000000F", "p3: x6 after the loop");
+        check(dbg_reg3, dbg_val3, "01001", x"000000000000000F", "p3: x9 = x6");
 
         report "tb_riscv_pipeline finished";
         done <= true;
