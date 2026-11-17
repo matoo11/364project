@@ -16,7 +16,7 @@ simulated in ModelSim, plus a research comparison of real RISC-V processors.
 
 ## Status
 
-- [x] Plan and tools chosen ([brainstorm.md](brainstorm.md))
+- [x] Plan and tools chosen ([brainstorm.md](brainstorm.md)); full task list in [tasks.md](tasks.md)
 - [ ] Components written and tested one by one
 - [ ] Single-cycle processor running a program
 - [ ] Pipeline registers added (5 stages)
