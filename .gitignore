@@ -1,0 +1,9 @@
+﻿# Simulator autosaves and backups
+*.bak
+*.circ~
+*~
+# Office temp files
+~$*
+# OS
+Thumbs.db
+desktop.ini
