@@ -6,8 +6,9 @@
 -- Writing happens on the rising clock edge when MemWrite = 1.
 -- Reading is combinational and only gives data when MemRead = 1.
 --
--- funct3 says how much to read: 011 = a doubleword (ld), 000 = one byte (lb).
--- For lb the byte is chosen by the 3 lowest address bits and sign-extended.
+-- funct3 says how much to read or write: 011 = a doubleword (ld / sd),
+-- 000 = one byte (lb / sb). The byte is chosen by the 3 lowest address bits;
+-- lb sign-extends it, sb changes only that byte and leaves the other 7 alone.
 -- (funct3 defaults to 011, so it can be left unconnected for ld/sd only.)
 
 library ieee;
@@ -50,7 +51,16 @@ begin
     begin
         if rising_edge(clk) then
             if mem_write = '1' then
-                ram(index) <= wd;
+                if funct3 = "000" then
+                    -- sb: write the low byte of wd into byte number byte_n
+                    for i in 0 to 7 loop
+                        if byte_n = i then
+                            ram(index)(8 * i + 7 downto 8 * i) <= wd(7 downto 0);
+                        end if;
+                    end loop;
+                else
+                    ram(index) <= wd;   -- sd
+                end if;
             end if;
         end if;
     end process;

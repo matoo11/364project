@@ -106,6 +106,20 @@ begin
         wait for 2 ns;
         assert rd = x"0000000000000011" report "lb byte 7 wrong" severity error;
 
+        -- sb: change byte 5 of address 32 to 0xAB, the rest must stay
+        funct3 <= "000";
+        addr <= x"0000000000000025";
+        wd <= x"FFFFFFFFFFFFFFAB";   -- only the low byte is stored
+        mem_write <= '1';
+        wait until rising_edge(clk);
+        wait for 1 ns;
+        mem_write <= '0';
+
+        funct3 <= "011";   -- read the whole doubleword back
+        addr <= x"0000000000000020";
+        wait for 2 ns;
+        assert rd = x"1122AB4480FF7F01" report "sb changed the wrong bytes" severity error;
+
         report "tb_data_mem finished";
         done <= true;
         wait;
