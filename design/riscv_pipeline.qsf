@@ -8,6 +8,11 @@ set_global_assignment -name ORIGINAL_QUARTUS_VERSION 17.1.0
 set_global_assignment -name LAST_QUARTUS_VERSION "17.1.0 Lite Edition"
 set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
 set_global_assignment -name VHDL_INPUT_VERSION VHDL_1993
+set_global_assignment -name NUM_PARALLEL_PROCESSORS ALL
+
+# keep the register file as flip-flops: a block RAM would make "write in the first half,
+# read in the second half of the cycle" undefined on the real chip
+set_global_assignment -name AUTO_RAM_RECOGNITION OFF
 
 set_global_assignment -name EDA_SIMULATION_TOOL "ModelSim-Altera (VHDL)"
 set_global_assignment -name EDA_OUTPUT_DATA_FORMAT VHDL -section_id eda_simulation
