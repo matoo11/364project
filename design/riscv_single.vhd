@@ -92,6 +92,15 @@ architecture structure of riscv_single is
         );
     end component;
 
+    component data_mem
+        port (
+            clk                 : in  std_logic;
+            addr, wd            : in  std_logic_vector(63 downto 0);
+            mem_read, mem_write : in  std_logic;
+            rd                  : out std_logic_vector(63 downto 0)
+        );
+    end component;
+
     constant FOUR : std_logic_vector(63 downto 0) := x"0000000000000004";
 
     -- fetch
@@ -113,6 +122,9 @@ architecture structure of riscv_single is
     signal imm_shifted   : std_logic_vector(63 downto 0);
     signal branch_target : std_logic_vector(63 downto 0);
     signal pc_src        : std_logic;
+
+    -- memory
+    signal mem_data : std_logic_vector(63 downto 0);   -- value loaded by ld
 
 begin
 
@@ -151,9 +163,6 @@ begin
 
     immgen: imm_gen port map (instr => instr, imm => imm);
 
-    -- write-back is not connected yet
-    write_data <= (others => '0');
-
     ---------------------------------------------------------------- execute
     aluctl: alu_control port map (
         alu_op   => alu_op,
@@ -173,6 +182,21 @@ begin
 
     -- take the branch only for a branch instruction whose registers were equal
     pc_src <= branch and zero;
+
+    ---------------------------------------------------------------- memory
+    -- the ALU result is the address, rs2 is the value sd stores
+    dmem: data_mem port map (
+        clk       => clk,
+        addr      => alu_result,
+        wd        => rd2,
+        mem_read  => mem_read,
+        mem_write => mem_write,
+        rd        => mem_data
+    );
+
+    ---------------------------------------------------------------- write-back
+    -- ALU result for R-type, the loaded value for ld
+    wb_mux: mux2 port map (a => alu_result, b => mem_data, sel => mem_to_reg, y => write_data);
 
     pc_out    <= pc;
     instr_out <= instr;
