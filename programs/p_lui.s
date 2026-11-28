@@ -12,3 +12,7 @@
         nop
         addi x3, x1, 0x678
         add  x4, x1, x2
+done:   beq  x0, x0, done        # stop here
+        nop
+        nop
+        nop

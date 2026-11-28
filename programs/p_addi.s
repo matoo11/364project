@@ -15,3 +15,7 @@
         addi x3, x1, -3
         add  x4, x1, x2
         addi x5, x1, 2047
+done:   beq  x0, x0, done        # stop here
+        nop
+        nop
+        nop

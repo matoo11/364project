@@ -16,3 +16,7 @@
         nop
         nop
         ld   x6, -16(x7)        # needs x7
+done:   beq  x0, x0, done        # stop here
+        nop
+        nop
+        nop

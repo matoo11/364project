@@ -43,6 +43,7 @@ package programs_pkg is
         4  => x"0020F2B3",   -- and x5, x1, x2
         5  => x"0020E333",   -- or x6, x1, x2
         6  => x"401103B3",   -- sub x7, x2, x1
+        7  => x"00000063",   -- done: beq x0, x0, done
         others => NOP
     );
 
@@ -56,6 +57,7 @@ package programs_pkg is
         6  => x"01803283",   -- ld x5, 24(x0)
         7  => x"003183B3",   -- add x7, x3, x3
         8  => x"FF03B303",   -- ld x6, -16(x7)
+        9  => x"00000063",   -- done: beq x0, x0, done
         others => NOP
     );
 
@@ -86,6 +88,10 @@ package programs_pkg is
         6  => x"0020F2B3",   -- and x5, x1, x2
         7  => x"0020E333",   -- or x6, x1, x2
         8  => x"401103B3",   -- sub x7, x2, x1
+        9  => x"00000063",   -- done: beq x0, x0, done
+        10 => x"00000013",   -- nop
+        11 => x"00000013",   -- nop
+        12 => x"00000013",   -- nop
         others => NOP
     );
 
@@ -105,6 +111,10 @@ package programs_pkg is
         12 => x"00000013",   -- nop
         13 => x"00000013",   -- nop
         14 => x"FF03B303",   -- ld x6, -16(x7)
+        15 => x"00000063",   -- done: beq x0, x0, done
+        16 => x"00000013",   -- nop
+        17 => x"00000013",   -- nop
+        18 => x"00000013",   -- nop
         others => NOP
     );
 
@@ -152,6 +162,10 @@ package programs_pkg is
         4  => x"FFD08193",   -- addi x3, x1, -3
         5  => x"00208233",   -- add x4, x1, x2
         6  => x"7FF08293",   -- addi x5, x1, 2047
+        7  => x"00000063",   -- done: beq x0, x0, done
+        8  => x"00000013",   -- nop
+        9  => x"00000013",   -- nop
+        10 => x"00000013",   -- nop
         others => NOP
     );
 
@@ -162,6 +176,10 @@ package programs_pkg is
         3  => x"00000013",   -- nop
         4  => x"67808193",   -- addi x3, x1, 0x678
         5  => x"00208233",   -- add x4, x1, x2
+        6  => x"00000063",   -- done: beq x0, x0, done
+        7  => x"00000013",   -- nop
+        8  => x"00000013",   -- nop
+        9  => x"00000013",   -- nop
         others => NOP
     );
 
@@ -202,6 +220,10 @@ package programs_pkg is
         6  => x"0010A333",   -- slt x6, x1, x1
         7  => x"0011A3B3",   -- slt x7, x3, x1
         8  => x"0030A433",   -- slt x8, x1, x3
+        9  => x"00000063",   -- done: beq x0, x0, done
+        10 => x"00000013",   -- nop
+        11 => x"00000013",   -- nop
+        12 => x"00000013",   -- nop
         others => NOP
     );
 
@@ -216,6 +238,10 @@ package programs_pkg is
         7  => x"02200203",   -- lb x4, 34(x0)
         8  => x"02003283",   -- ld x5, 32(x0)
         9  => x"00000303",   -- lb x6, 0(x0)
+        10 => x"00000063",   -- done: beq x0, x0, done
+        11 => x"00000013",   -- nop
+        12 => x"00000013",   -- nop
+        13 => x"00000013",   -- nop
         others => NOP
     );
 

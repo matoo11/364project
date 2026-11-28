@@ -18,3 +18,4 @@
         ld   x5, 24(x0)
         add  x7, x3, x3
         ld   x6, -16(x7)
+done:   beq  x0, x0, done        # stop here

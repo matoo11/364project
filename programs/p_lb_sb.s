@@ -17,3 +17,7 @@
         lb   x4, 34(x0)
         ld   x5, 32(x0)
         lb   x6, 0(x0)
+done:   beq  x0, x0, done        # stop here
+        nop
+        nop
+        nop

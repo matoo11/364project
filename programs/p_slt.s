@@ -17,3 +17,7 @@
         slt  x6, x1, x1
         slt  x7, x3, x1
         slt  x8, x1, x3
+done:   beq  x0, x0, done        # stop here
+        nop
+        nop
+        nop

@@ -12,3 +12,7 @@
         and  x5, x1, x2
         or   x6, x1, x2
         sub  x7, x2, x1
+done:   beq  x0, x0, done        # stop here
+        nop
+        nop
+        nop
