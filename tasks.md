@@ -267,3 +267,19 @@ The Quartus project (riscv_pipeline.qpf, loaded with p_final) synthesizes with 0
 | [x] | 5.2 | Header comment in each design file (what it does, ports) | `Document every design file` |
 | [x] | 5.3 | Header comment in each testbench (what it checks) | `Document every testbench` |
 | [ ] | 5.4 | RTL Viewer and waveform screenshots in `tests/screenshots/` | |
+
+## Phase 6: Finishing the project
+
+The fixes found by the deep tests first, then the writing.
+
+| ✓ | # | Task | Commit message |
+|---|---|---|---|
+| [ ] | 6.1 | Stop loop (`done: beq x0, x0, done`) at the end of every test program, so the PC never runs past the program | `Stop every test program with a loop` |
+| [ ] | 6.2 | Start every design output at 0, so the simulation has no undefined values before the first clock | `Start the outputs at 0` |
+| [ ] | 6.3 | Remove the last warnings from `tb_instr_mem` and `run.do` | `Remove the last simulation warnings` |
+| [ ] | 6.4 | Group member names in the README | `Add the group members` |
+| [ ] | 6.5 | README: test results, how to run it, no more RARS | `Finish the README` |
+| [ ] | 6.6 | Datapath diagram (`report/datapath.png`) | `Add the datapath diagram` |
+| [ ] | 6.7 | Part 2: research comparing the RISC-V variants | `Add the RISC-V variants research` |
+| [ ] | 6.8 | Report | `Add the report` |
+| [ ] | 6.9 | Slides | `Add the slides` |
