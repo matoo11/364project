@@ -16,7 +16,7 @@ entity instr_mem is
     );
     port (
         addr  : in  std_logic_vector(63 downto 0);   -- the PC
-        instr : out std_logic_vector(31 downto 0)
+        instr : out std_logic_vector(31 downto 0) := (others => '0')
     );
 end instr_mem;
 

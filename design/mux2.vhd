@@ -10,7 +10,7 @@ entity mux2 is
         a   : in  std_logic_vector(63 downto 0);   -- chosen when sel = 0
         b   : in  std_logic_vector(63 downto 0);   -- chosen when sel = 1
         sel : in  std_logic;
-        y   : out std_logic_vector(63 downto 0)
+        y   : out std_logic_vector(63 downto 0) := (others => '0')
     );
 end mux2;
 

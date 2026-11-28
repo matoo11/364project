@@ -18,7 +18,7 @@ use work.riscv_pkg.all;
 entity imm_gen is
     port (
         instr : in  std_logic_vector(31 downto 0);
-        imm   : out std_logic_vector(63 downto 0)
+        imm   : out std_logic_vector(63 downto 0) := (others => '0')
     );
 end imm_gen;
 

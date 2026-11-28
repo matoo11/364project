@@ -25,17 +25,17 @@ entity ex_mem is
         funct3_in        : in std_logic_vector(2 downto 0);
         pc4_in           : in std_logic_vector(63 downto 0);
 
-        reg_write_out  : out std_logic;
-        mem_to_reg_out : out std_logic_vector(1 downto 0);
-        mem_read_out, mem_write_out, branch_out, jump_out : out std_logic;
+        reg_write_out  : out std_logic := '0';
+        mem_to_reg_out : out std_logic_vector(1 downto 0) := (others => '0');
+        mem_read_out, mem_write_out, branch_out, jump_out : out std_logic := '0';
 
-        branch_target_out : out std_logic_vector(63 downto 0);
-        zero_out          : out std_logic;
-        alu_result_out    : out std_logic_vector(63 downto 0);
-        rd2_out           : out std_logic_vector(63 downto 0);
-        rd_out            : out std_logic_vector(4 downto 0);
-        funct3_out        : out std_logic_vector(2 downto 0);
-        pc4_out           : out std_logic_vector(63 downto 0)
+        branch_target_out : out std_logic_vector(63 downto 0) := (others => '0');
+        zero_out          : out std_logic := '0';
+        alu_result_out    : out std_logic_vector(63 downto 0) := (others => '0');
+        rd2_out           : out std_logic_vector(63 downto 0) := (others => '0');
+        rd_out            : out std_logic_vector(4 downto 0) := (others => '0');
+        funct3_out        : out std_logic_vector(2 downto 0) := (others => '0');
+        pc4_out           : out std_logic_vector(63 downto 0) := (others => '0')
     );
 end ex_mem;
 

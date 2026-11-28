@@ -30,20 +30,20 @@ entity id_ex is
         funct7b5_in : in std_logic;
         rd_in       : in std_logic_vector(4 downto 0);
 
-        reg_write_out  : out std_logic;
-        mem_to_reg_out : out std_logic_vector(1 downto 0);
-        mem_read_out, mem_write_out, branch_out, jump_out : out std_logic;
-        alu_src_out : out std_logic;
-        alu_op_out  : out std_logic_vector(1 downto 0);
-        lui_out     : out std_logic;
+        reg_write_out  : out std_logic := '0';
+        mem_to_reg_out : out std_logic_vector(1 downto 0) := (others => '0');
+        mem_read_out, mem_write_out, branch_out, jump_out : out std_logic := '0';
+        alu_src_out : out std_logic := '0';
+        alu_op_out  : out std_logic_vector(1 downto 0) := (others => '0');
+        lui_out     : out std_logic := '0';
 
-        pc_out       : out std_logic_vector(63 downto 0);
-        rd1_out      : out std_logic_vector(63 downto 0);
-        rd2_out      : out std_logic_vector(63 downto 0);
-        imm_out      : out std_logic_vector(63 downto 0);
-        funct3_out   : out std_logic_vector(2 downto 0);
-        funct7b5_out : out std_logic;
-        rd_out       : out std_logic_vector(4 downto 0)
+        pc_out       : out std_logic_vector(63 downto 0) := (others => '0');
+        rd1_out      : out std_logic_vector(63 downto 0) := (others => '0');
+        rd2_out      : out std_logic_vector(63 downto 0) := (others => '0');
+        imm_out      : out std_logic_vector(63 downto 0) := (others => '0');
+        funct3_out   : out std_logic_vector(2 downto 0) := (others => '0');
+        funct7b5_out : out std_logic := '0';
+        rd_out       : out std_logic_vector(4 downto 0) := (others => '0')
     );
 end id_ex;
 

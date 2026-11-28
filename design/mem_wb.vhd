@@ -17,12 +17,12 @@ entity mem_wb is
         rd_in         : in std_logic_vector(4 downto 0);
         pc4_in        : in std_logic_vector(63 downto 0);
 
-        reg_write_out  : out std_logic;
-        mem_to_reg_out : out std_logic_vector(1 downto 0);
-        mem_data_out   : out std_logic_vector(63 downto 0);
-        alu_result_out : out std_logic_vector(63 downto 0);
-        rd_out         : out std_logic_vector(4 downto 0);
-        pc4_out        : out std_logic_vector(63 downto 0)
+        reg_write_out  : out std_logic := '0';
+        mem_to_reg_out : out std_logic_vector(1 downto 0) := (others => '0');
+        mem_data_out   : out std_logic_vector(63 downto 0) := (others => '0');
+        alu_result_out : out std_logic_vector(63 downto 0) := (others => '0');
+        rd_out         : out std_logic_vector(4 downto 0) := (others => '0');
+        pc4_out        : out std_logic_vector(63 downto 0) := (others => '0')
     );
 end mem_wb;
 

@@ -10,7 +10,7 @@ entity pc_reg is
         clk     : in  std_logic;
         reset   : in  std_logic;
         pc_next : in  std_logic_vector(63 downto 0);
-        pc      : out std_logic_vector(63 downto 0)
+        pc      : out std_logic_vector(63 downto 0) := (others => '0')
     );
 end pc_reg;
 

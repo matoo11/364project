@@ -12,8 +12,8 @@ entity if_id is
         clk, reset : in  std_logic;
         pc_in      : in  std_logic_vector(63 downto 0);
         instr_in   : in  std_logic_vector(31 downto 0);
-        pc_out     : out std_logic_vector(63 downto 0);
-        instr_out  : out std_logic_vector(31 downto 0)
+        pc_out     : out std_logic_vector(63 downto 0) := (others => '0');
+        instr_out  : out std_logic_vector(31 downto 0) := (others => '0')
     );
 end if_id;
 

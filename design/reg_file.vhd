@@ -21,10 +21,10 @@ entity reg_file is
         rs2       : in  std_logic_vector(4 downto 0);
         rd        : in  std_logic_vector(4 downto 0);
         wd        : in  std_logic_vector(63 downto 0);   -- data to write into rd
-        rd1       : out std_logic_vector(63 downto 0);   -- value of rs1
-        rd2       : out std_logic_vector(63 downto 0);   -- value of rs2
+        rd1       : out std_logic_vector(63 downto 0) := (others => '0');   -- value of rs1
+        rd2       : out std_logic_vector(63 downto 0) := (others => '0');   -- value of rs2
         dbg_sel   : in  std_logic_vector(4 downto 0);
-        dbg_val   : out std_logic_vector(63 downto 0)
+        dbg_val   : out std_logic_vector(63 downto 0) := (others => '0')
     );
 end reg_file;
 

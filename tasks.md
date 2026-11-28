@@ -275,7 +275,7 @@ The fixes found by the deep tests first, then the writing.
 | ✓ | # | Task | Commit message |
 |---|---|---|---|
 | [x] | 6.1 | Stop loop (`done: beq x0, x0, done`) at the end of every test program, so the PC never runs past the program | `Stop every test program with a loop` |
-| [ ] | 6.2 | Start every design output at 0, so the simulation has no undefined values before the first clock | `Start the outputs at 0` |
+| [x] | 6.2 | Start every design output at 0, so the simulation has no undefined values before the first clock | `Start the outputs at 0` |
 | [ ] | 6.3 | Remove the last warnings from `tb_instr_mem` and `run.do` | `Remove the last simulation warnings` |
 | [ ] | 6.4 | Group member names in the README | `Add the group members` |
 | [ ] | 6.5 | README: test results, how to run it, no more RARS | `Finish the README` |

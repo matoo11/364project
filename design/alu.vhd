@@ -14,13 +14,13 @@ entity alu is
         a      : in  std_logic_vector(63 downto 0);
         b      : in  std_logic_vector(63 downto 0);
         op     : in  std_logic_vector(3 downto 0);
-        result : out std_logic_vector(63 downto 0);
+        result : out std_logic_vector(63 downto 0) := (others => '0');
         zero   : out std_logic
     );
 end alu;
 
 architecture behavior of alu is
-    signal res : std_logic_vector(63 downto 0);
+    signal res : std_logic_vector(63 downto 0) := (others => '0');
 begin
 
     process (a, b, op)
