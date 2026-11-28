@@ -10,7 +10,10 @@ if {$argc < 1} {
 }
 set tb $1
 
-vlib work
+# make the work library only the first time
+if {![file exists work]} {
+    vlib work
+}
 vmap work work
 
 # the packages go first because the other files use them

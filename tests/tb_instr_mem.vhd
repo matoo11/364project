@@ -16,7 +16,7 @@ architecture test of tb_instr_mem is
         );
     end component;
 
-    signal addr  : std_logic_vector(63 downto 0);
+    signal addr  : std_logic_vector(63 downto 0) := (others => '0');
     signal instr : std_logic_vector(31 downto 0);
 
 begin
