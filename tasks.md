@@ -281,5 +281,5 @@ The fixes found by the deep tests first, then the writing.
 | [ ] | 6.5 | README: test results, how to run it, no more RARS | `Finish the README` |
 | [x] | 6.6 | Datapath diagram (`report/datapath.png`) | `Add the datapath diagram` |
 | [x] | 6.7 | Part 2: research comparing the RISC-V variants | `Add the RISC-V variants research` |
-| [ ] | 6.8 | Report | `Add the report` |
+| [x] | 6.8 | Report | `Add the report` |
 | [x] | 6.9 | Slides | `Add the slides` |
