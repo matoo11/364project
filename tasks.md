@@ -266,7 +266,7 @@ The Quartus project (riscv_pipeline.qpf, loaded with p_final) synthesizes with 0
 | [x] | 5.1 | Fix every Quartus synthesis warning about latches | `Remove inferred latches` |
 | [x] | 5.2 | Header comment in each design file (what it does, ports) | `Document every design file` |
 | [x] | 5.3 | Header comment in each testbench (what it checks) | `Document every testbench` |
-| [ ] | 5.4 | RTL Viewer and waveform screenshots in `tests/screenshots/` | |
+| [x] | 5.4 | RTL Viewer and waveform screenshots in `tests/screenshots/` | `Add the RTL and waveform screenshots` |
 
 ## Phase 6: Finishing the project
 
