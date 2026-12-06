@@ -279,7 +279,7 @@ The fixes found by the deep tests first, then the writing.
 | [x] | 6.3 | Remove the last warnings from `tb_instr_mem` and `run.do` | `Remove the last simulation warnings` |
 | [ ] | 6.4 | Group member names in the README | `Add the group members` |
 | [ ] | 6.5 | README: test results, how to run it, no more RARS | `Finish the README` |
-| [ ] | 6.6 | Datapath diagram (`report/datapath.png`) | `Add the datapath diagram` |
+| [x] | 6.6 | Datapath diagram (`report/datapath.png`) | `Add the datapath diagram` |
 | [ ] | 6.7 | Part 2: research comparing the RISC-V variants | `Add the RISC-V variants research` |
 | [ ] | 6.8 | Report | `Add the report` |
 | [ ] | 6.9 | Slides | `Add the slides` |
