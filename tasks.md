@@ -282,4 +282,4 @@ The fixes found by the deep tests first, then the writing.
 | [x] | 6.6 | Datapath diagram (`report/datapath.png`) | `Add the datapath diagram` |
 | [ ] | 6.7 | Part 2: research comparing the RISC-V variants | `Add the RISC-V variants research` |
 | [ ] | 6.8 | Report | `Add the report` |
-| [ ] | 6.9 | Slides | `Add the slides` |
+| [x] | 6.9 | Slides | `Add the slides` |
