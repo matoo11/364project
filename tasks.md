@@ -285,3 +285,4 @@ The fixes found by the deep tests first, then the writing.
 | [x] | 6.9 | Slides | `Add the slides` |
 | [x] | 6.10 | Report: longer research part (about 14,000 words in total) | `Expand the research` |
 | [x] | 6.11 | Research questions: more real data, tables and sources | `Add more data to the research questions` |
+| [x] | 6.12 | Report design like the BENAA report (Times New Roman, chapters, abstract, lists of tables and figures) | `Change the report design` |
