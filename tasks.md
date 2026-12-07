@@ -283,3 +283,4 @@ The fixes found by the deep tests first, then the writing.
 | [x] | 6.7 | Part 2: research comparing the RISC-V variants | `Add the RISC-V variants research` |
 | [x] | 6.8 | Report | `Add the report` |
 | [x] | 6.9 | Slides | `Add the slides` |
+| [x] | 6.10 | Report: longer research part (about 14,000 words in total) | `Expand the research` |
