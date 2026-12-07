@@ -289,8 +289,6 @@ The fixes found by the deep tests first, then the writing.
 | [x] | 6.9 | Slides | `Add the slides` |
 | [x] | 6.10 | Report: longer research part (about 14,000 words in total) | `Expand the research` |
 | [x] | 6.11 | Research questions: more real data, tables and sources | `Add more data to the research questions` |
-| [x] | 6.12 | Report design like the BENAA report (Times New Roman, chapters, abstract, lists of tables and figures) | `Change the report design` |
-| [x] | 6.13 | Keep the old report layout, only the BENAA look (font, colours, tables, captions) | `Keep the old report layout` |
 | [x] | 6.14 | Mark the research requirements in red in the table of contents | `Mark the research parts in the contents` |
 | [x] | 6.15 | Report: section 5.5, the test programs checked on the Ripes simulator (78/78 match) | `Add the Ripes check to the report` |
 | [x] | 6.16 | Fix the broken characters in tasks.md and update the folder tree | `Fix the folder tree in the task list` |
