@@ -288,3 +288,4 @@ The fixes found by the deep tests first, then the writing.
 | [x] | 6.12 | Report design like the BENAA report (Times New Roman, chapters, abstract, lists of tables and figures) | `Change the report design` |
 | [x] | 6.13 | Keep the old report layout, only the BENAA look (font, colours, tables, captions) | `Keep the old report layout` |
 | [x] | 6.14 | Mark the research requirements in red in the table of contents | `Mark the research parts in the contents` |
+| [x] | 6.15 | Report: section 5.5, the test programs checked on the Ripes simulator (78/78 match) | `Add the Ripes check to the report` |
