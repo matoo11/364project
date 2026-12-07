@@ -284,3 +284,4 @@ The fixes found by the deep tests first, then the writing.
 | [x] | 6.8 | Report | `Add the report` |
 | [x] | 6.9 | Slides | `Add the slides` |
 | [x] | 6.10 | Report: longer research part (about 14,000 words in total) | `Expand the research` |
+| [x] | 6.11 | Research questions: more real data, tables and sources | `Add more data to the research questions` |
