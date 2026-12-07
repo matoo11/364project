@@ -293,3 +293,4 @@ The fixes found by the deep tests first, then the writing.
 | [x] | 6.15 | Report: section 5.5, the test programs checked on the Ripes simulator (78/78 match) | `Add the Ripes check to the report` |
 | [x] | 6.16 | Fix the broken characters in tasks.md and update the folder tree | `Fix the folder tree in the task list` |
 | [x] | 6.17 | Clean the repo: remove the empty placeholder files and the empty slides folder | `Clean the repo` |
+| [x] | 6.18 | Report: GitHub link on the cover page | `Add the GitHub link to the report cover` |
