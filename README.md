@@ -8,11 +8,11 @@ simulated in ModelSim, plus a research comparison of real RISC-V processors.
 
 ## Team
 
+I did this project alone.
+
 | Name | ID | Role |
 |---|---|---|
-| TODO | TODO | TODO |
-| TODO | TODO | TODO |
-| TODO | TODO | TODO |
+| Ali Hussain Abdulwahab | 202203656 | Everything: design, VHDL, testing, research, report and slides |
 
 ## Status
 
