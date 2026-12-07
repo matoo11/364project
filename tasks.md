@@ -295,3 +295,4 @@ The fixes found by the deep tests first, then the writing.
 | [x] | 6.17 | Clean the repo: remove the empty placeholder files and the empty slides folder | `Clean the repo` |
 | [x] | 6.18 | Report: GitHub link on the cover page | `Add the GitHub link to the report cover` |
 | [x] | 6.19 | Slides: Ripes check on the testing slide, GitHub link, full date | `Update the slides` |
+| [x] | 6.20 | Retake all ModelSim screenshots clearer (bigger font, decimal values, cropped) and split the RTL picture; update report and slides | `Retake the screenshots clearer` |
